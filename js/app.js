@@ -3752,10 +3752,10 @@ let manualItems = []; // [ { id, name, category, quantity, unit, step, supplier 
 const STORES = ['Битца', 'Битца2', 'БП', 'Олимп'];
 
 const STORE_MAP = {
-  bitca: { key: 'bitca', name: 'Битца', color: '#10b981', border: '#10b981', badgeClass: 'store-badge-bitca' },
-  bitca2: { key: 'bitca2', name: 'Битца2', color: '#0ea5e9', border: '#0ea5e9', badgeClass: 'store-badge-bitca2' },
+  bitca: { key: 'bitca', name: 'Битца', color: '#4cc38a', border: '#4cc38a', badgeClass: 'store-badge-bitca' },
+  bitca2: { key: 'bitca2', name: 'Битца2', color: '#58a6ff', border: '#58a6ff', badgeClass: 'store-badge-bitca2' },
   bp: { key: 'bp', name: 'БП', color: '#f59e0b', border: '#f59e0b', badgeClass: 'store-badge-bp' },
-  olimp: { key: 'olimp', name: 'Олимп', color: '#a855f7', border: '#a855f7', badgeClass: 'store-badge-olimp' }
+  olimp: { key: 'olimp', name: 'Олимп', color: '#a78bfa', border: '#a78bfa', badgeClass: 'store-badge-olimp' }
 };
 
 const STORE_KEY_TO_NAME = {
@@ -3790,15 +3790,6 @@ const SUPPLIERS_CACHE_KEY = 'snack_suppliers_cache_v9';
 const ORDER_STORAGE_KEY = 'snack_order_v8';
 const MANUAL_STORAGE_KEY = 'snack_manual_items_v8';
 const ACTIVE_SUPPLIER_KEY = 'snack_active_supplier_v8';
-const SORT_MODE_STORAGE_KEY = 'snack_sort_mode_v1';
-
-const SORT_MODES = [
-  { id: 'series', label: 'По сериям', icon: '📚' },
-  { id: 'type', label: 'По виду', icon: '🏷️' },
-  { id: 'fav_order', label: 'Сначала ⭐ и 🛒', icon: '⭐' },
-  { id: 'alpha', label: 'А → Я', icon: '🔤' },
-  { id: 'pack', label: 'По фасовке', icon: '⚖️' }
-];
 const ACTIVE_STORE_KEY = 'snack_active_store_v1';
 const STORE_FAVORITES_KEY = 'snack_store_favorites_v2';
 const PRIVATE_FAVORITES_KEY = 'snack_private_favorites_v2';
@@ -3814,20 +3805,26 @@ let liveCustomItemsCache = null;
 const DEFAULT_SHEET_XLSX_URL = 'https://docs.google.com/spreadsheets/d/1nqOd_F-H60hE8lwObZyBhLhAHFBidV0UKkqLVvl81Ro/export?format=xlsx';
 const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyR0Mjnf8-VhnvEYCdc-i0sqjvxj8Kdw8Kxjc3BdrNvckL0baNvkt3cBtWvhAanC_s/exec';
 
-// SVG Icons helper
+// SVG Icons helper (Lucide-aligned, 1.5 stroke)
 const ICONS = {
-  trash: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`,
-  refresh: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>`,
-  copy: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`,
-  share: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>`,
-  excel: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="17"></line><line x1="16" y1="13" x2="8" y2="17"></line></svg>`,
-  plus: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`,
-  minus: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line></svg>`,
-  check: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
-  starOutline: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
+  trash: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`,
+  refresh: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>`,
+  copy: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`,
+  share: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>`,
+  excel: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="17"></line><line x1="16" y1="13" x2="8" y2="17"></line></svg>`,
+  plus: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`,
+  minus: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>`,
+  check: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
+  close: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`,
+  chevronDown: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`,
+  arrowRight: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>`,
+  user: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`,
+  inbox: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>`,
+  search: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`,
+  starOutline: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
   starFilled: `<svg width="18" height="18" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
-  starBlue: `<svg width="18" height="18" viewBox="0 0 24 24" fill="#38bdf8" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
-  starSplit: `<svg width="18" height="18" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="splitStarGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="50%" stop-color="#f59e0b" /><stop offset="50%" stop-color="#38bdf8" /></linearGradient></defs><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="url(#splitStarGrad)" stroke="url(#splitStarGrad)" stroke-width="1.5"></polygon></svg>`
+  starBlue: `<svg width="18" height="18" viewBox="0 0 24 24" fill="#58a6ff" stroke="#58a6ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
+  starSplit: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#f59e0b" stroke="#f59e0b"></polygon><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 12 2" fill="#58a6ff" stroke="#58a6ff"></polygon></svg>`
 };
 
 // Initialize Application
@@ -3841,7 +3838,6 @@ async function initApp() {
   renderSupplierNav();
   updateFavBadge();
   renderCategoryTabs();
-  renderSortBar();
   renderCatalog();
   updateOrderBar();
 
@@ -3865,11 +3861,6 @@ function loadSavedState() {
 
     const savedSupplier = localStorage.getItem(ACTIVE_SUPPLIER_KEY) || localStorage.getItem('snack_active_supplier_v7');
     if (savedSupplier) activeSupplier = savedSupplier;
-
-    const savedSort = localStorage.getItem(SORT_MODE_STORAGE_KEY);
-    if (savedSort && SORT_MODES.some(m => m.id === savedSort)) {
-      activeSortMode = savedSort;
-    }
 
     // Load active store (sessionStorage takes priority for PIN-authenticated session)
     const sessionStore = sessionStorage.getItem('active_store');
@@ -4078,7 +4069,7 @@ async function syncFavoritesFromAppsScript(notify = false) {
         reconcileLiveCustomItems(data.customItems);
       }
       if (notify && imported > 0) {
-        showToast(`⭐ Избранное синхронизировано (${imported} поз.)`);
+        showToast(`Избранное синхронизировано (${imported} поз.)`);
       }
     } else if (data && data.status === 'ok' && Array.isArray(data.customItems)) {
       reconcileLiveCustomItems(data.customItems);
@@ -4308,7 +4299,7 @@ function switchActiveStore(storeName) {
   updateFavBadge();
   renderCategoryTabs();
   renderCatalog();
-  showToast(`🏪 Магазин: ${storeName}`);
+  showToast(`Магазин: ${storeName}`);
 }
 
 function renderStoreHeader() {
@@ -4318,6 +4309,7 @@ function renderStoreHeader() {
   const badge = document.getElementById('activeStoreBadge');
   const nameEl = document.getElementById('activeStoreName');
   const favBadge = document.getElementById('activeStoreFavBadge');
+  const favCountEl = document.getElementById('activeStoreFavCount');
 
   if (badge) {
     badge.className = `active-store-badge ${storeInfo.badgeClass}`;
@@ -4327,7 +4319,11 @@ function renderStoreHeader() {
   }
   if (favBadge) {
     const count = storeFavorites[activeStore] ? storeFavorites[activeStore].size : 0;
-    favBadge.textContent = `⭐ ${count}`;
+    if (favCountEl) {
+      favCountEl.textContent = count;
+    } else {
+      favBadge.textContent = String(count);
+    }
     favBadge.title = `Избранное магазина ${storeInfo.name} (${count} поз.)`;
   }
 }
@@ -4349,7 +4345,7 @@ function selectPrivatePill() {
     showToast(`Выход из личного избранного (показан магазин ${activeStore})`);
   } else {
     favFilterMode = 'private';
-    showToast(`👤 Открыто личное избранное (${privateFavorites.size} поз.)`);
+    showToast(`Открыто личное избранное (${privateFavorites.size} поз.)`);
   }
   renderStoreHeader();
   updateFavBadge();
@@ -4522,7 +4518,7 @@ async function verifyStorePin(storeKey, pin) {
 
       // 3. Close modal gate
       hideStoreGateModal();
-      showToast(`🏪 Магазин: ${storeName}`);
+      showToast(`Магазин: ${storeName}`);
 
       // 4. Launch initialization or update UI
       if (!isAppInitialized) {
@@ -4771,11 +4767,11 @@ function toggleStoreFavorite(id, event) {
   const isFav = storeFavorites[activeStore].has(id);
   if (isFav) {
     storeFavorites[activeStore].delete(id);
-    showToast(`Удалено из [${activeStore}]: ${item.name}`);
+    showToast(`Удалено из «${activeStore}»: ${item.name}`);
     syncFavoriteToAppsScript(activeStore, item, false);
   } else {
     storeFavorites[activeStore].add(id);
-    showToast(`⭐ [${activeStore}] Добавлено в избранное: ${item.name}`);
+    showToast(`Добавлено в «${activeStore}»: ${item.name}`);
     syncFavoriteToAppsScript(activeStore, item, true);
   }
 
@@ -4800,10 +4796,10 @@ function togglePrivateFavorite(id, event, deferRerender = false) {
   const isFav = privateFavorites.has(id);
   if (isFav) {
     privateFavorites.delete(id);
-    showToast(`👤 Удалено из личного: ${item.name}`);
+    showToast(`Удалено из личного: ${item.name}`);
   } else {
     privateFavorites.add(id);
-    showToast(`👤 Добавлено в личное избранное: ${item.name}`);
+    showToast(`Добавлено в личное избранное: ${item.name}`);
   }
 
   saveFavorites();
@@ -4964,31 +4960,28 @@ function updateFavBadge() {
 
   if (favFilterMode === 'store') {
     btn.classList.add('active', 'active-store');
-    btn.title = `Фильтр [${activeStore}] (${storeCount} поз.). Нажмите для отключения`;
+    btn.title = `Фильтр «${activeStore}» (${storeCount} поз.). Нажмите для отключения`;
     if (badge) {
       badge.textContent = storeCount;
       badge.style.display = storeCount > 0 ? 'inline-block' : 'none';
-      badge.style.background = 'var(--accent-amber)';
-      badge.style.color = '#0f172a';
+      badge.classList.remove('is-private');
     }
   } else if (favFilterMode === 'private') {
     btn.classList.add('active', 'active-private');
-    btn.title = `Фильтр [Личное] (${privateCount} поз.). Нажмите для отключения`;
+    btn.title = `Фильтр «Личное» (${privateCount} поз.). Нажмите для отключения`;
     if (badge) {
       badge.textContent = privateCount;
       badge.style.display = privateCount > 0 ? 'inline-block' : 'none';
-      badge.style.background = '#38bdf8';
-      badge.style.color = '#0f172a';
+      badge.classList.add('is-private');
     }
   } else {
     btn.title = storeCount > 0
-      ? `Показать только избранные [${activeStore}] (${storeCount} поз.)`
-      : `Показать только избранные [${activeStore}] (пока нет в этом разделе)`;
+      ? `Показать только избранные «${activeStore}» (${storeCount} поз.)`
+      : `Показать только избранные «${activeStore}» (пока нет в этом разделе)`;
     if (badge) {
       badge.textContent = storeCount;
       badge.style.display = storeCount > 0 ? 'inline-block' : 'none';
-      badge.style.background = 'var(--accent-amber)';
-      badge.style.color = '#0f172a';
+      badge.classList.remove('is-private');
     }
   }
 }
@@ -5014,7 +5007,7 @@ function exportFavoritesJson() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast('📥 Бэкап избранного сохранен!');
+  showToast('Бэкап избранного сохранён');
 }
 
 function copyFavoritesBackupText() {
@@ -5030,7 +5023,7 @@ function copyFavoritesBackupText() {
   const text = JSON.stringify(backup);
   copyTextToClipboard(text).then((copied) => {
     if (copied) {
-      showToast('📋 Код бэкапа скопирован в буфер!');
+      showToast('Код бэкапа скопирован в буфер');
     } else {
       prompt('Скопируйте код бэкапа вручную:', text);
     }
@@ -5119,7 +5112,7 @@ function applyImportedFavorites(data) {
   updateFavBadge();
   renderCategoryTabs();
   renderCatalog();
-  showToast(`✅ Избранное успешно восстановлено (${importedCount} позиций)!`);
+  showToast(`Избранное восстановлено (${importedCount} поз.)`);
 }
 
 function shareStoreSetupLink() {
@@ -5133,9 +5126,9 @@ function shareStoreSetupLink() {
 
   copyTextToClipboard(shareUrl).then((copied) => {
     if (copied) {
-      showToast(`🔗 Ссылка для точки [${activeStore}] скопирована! Отправьте её продавцам.`);
+      showToast(`Ссылка для точки «${activeStore}» скопирована`);
     } else {
-      prompt(`Ссылка для настройки магазина [${activeStore}]:`, shareUrl);
+      prompt(`Ссылка для настройки магазина «${activeStore}»:`, shareUrl);
     }
   });
 }
@@ -5162,7 +5155,7 @@ function checkUrlHashConfig() {
           storeFavorites[obj.s] = new Set(obj.f);
           saveFavorites();
         }
-        showToast(`✅ Настройки магазина [${obj.s}] успешно применены по ссылке!`);
+        showToast(`Настройки магазина «${obj.s}» применены`);
       }
     }
   } catch (err) {
@@ -5175,7 +5168,6 @@ function saveState() {
     localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(order));
     localStorage.setItem(MANUAL_STORAGE_KEY, JSON.stringify(manualItems));
     localStorage.setItem(ACTIVE_SUPPLIER_KEY, activeSupplier);
-    localStorage.setItem(SORT_MODE_STORAGE_KEY, activeSortMode);
   } catch (e) {
     console.error('Failed to save localStorage', e);
   }
@@ -5517,13 +5509,13 @@ async function syncFromGoogleSheets(notify = true) {
       }
       // Also sync live favorites and user-added items from Apps Script Web App
       syncFavoritesFromAppsScript(false).catch(() => { });
-      if (notify) showToast(`✅ Каталог обновлен: ${parsedData.items.length} позиций во всех вкладках!`);
+      if (notify) showToast(`Каталог обновлён: ${parsedData.items.length} поз.`);
     } else {
       throw new Error('Не удалось прочитать позиции из таблицы');
     }
   } catch (err) {
     console.error('Sync error:', err);
-    if (notify) showToast(`❌ Ошибка обновления таблицы: ${err.message}`, true);
+    if (notify) showToast(`Ошибка обновления таблицы: ${err.message}`, true);
   } finally {
     if (btn) btn.classList.remove('syncing');
   }
@@ -6070,7 +6062,6 @@ function renderSupplierNav() {
 
     return `
       <button class="supplier-tab ${isActive}" data-supplier="${sup.id}">
-        <span>${sup.icon}</span>
         <span>${escapeHtml(sup.shortName)}</span>
         <span class="supplier-badge ${hasItems}" id="badge-sup-${sup.id}">${totals.count}</span>
       </button>
@@ -6093,7 +6084,6 @@ function switchSupplier(supId) {
   renderSupplierNav();
   updateFavBadge();
   renderCategoryTabs();
-  renderSortBar();
   renderCatalog();
   updateOrderBar();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -6142,7 +6132,6 @@ function renderCategoryTabs() {
 
     return `
       <button class="cat-tab ${isActive}" data-cat="${cat}">
-        <span>${meta.icon}</span>
         <span>${escapeHtml(meta.label)}</span>
         <span class="cat-badge">${count}</span>
       </button>
@@ -6162,7 +6151,6 @@ function switchCategory(cat) {
   activeCategory = cat || 'all';
   activeBrandFilter = 'all';
   renderCategoryTabs();
-  renderSortBar();
   renderCatalog();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -6249,38 +6237,7 @@ function selectBrandFilter(brand) {
   renderCatalog();
 }
 
-// Render Sort Mode Switcher Bar
-function renderSortBar() {
-  const container = document.getElementById('sortBar');
-  if (!container) return;
-
-  if (activeCategory === 'manual') {
-    container.classList.remove('visible');
-    container.innerHTML = '';
-    return;
-  }
-
-  const chipsHtml = SORT_MODES.map(mode => {
-    const isActive = activeSortMode === mode.id ? 'active' : '';
-    return `
-      <button type="button" class="sort-chip ${isActive}" onclick="setSortMode('${mode.id}')" aria-pressed="${activeSortMode === mode.id}">
-        <span>${mode.icon}</span>
-        <span>${escapeHtml(mode.label)}</span>
-      </button>
-    `;
-  }).join('');
-
-  container.innerHTML = `<span class="sort-bar-label">Вид:</span>${chipsHtml}`;
-  container.classList.add('visible');
-}
-
-function setSortMode(modeId) {
-  if (!SORT_MODES.some(m => m.id === modeId)) return;
-  activeSortMode = modeId;
-  saveState();
-  renderSortBar();
-  renderCatalog();
-}
+// Sort mode switcher removed; catalog defaults to series grouping
 
 // Group label for "По виду продукта" mode (refines bread snacks, cheeses, and fish)
 function getProductGroupType(item) {
@@ -6382,7 +6339,7 @@ function buildSubgroupAccordionHtml(subgroupId, title, list, hasSearch, renderCa
     <div class="subgroup-accordion ${isCollapsed ? 'is-collapsed' : ''} ${hasOrderClass}" data-subgroup-id="${escapeHtml(subgroupId)}">
       <button type="button" class="subgroup-toggle" onclick="toggleSubgroup('${escapeHtml(subgroupId)}', event)">
         <div class="subgroup-title-wrap">
-          <span class="subgroup-chevron">▾</span>
+          <span class="subgroup-chevron">${ICONS.chevronDown}</span>
           <span class="subgroup-name">${escapeHtml(title)}</span>
           <span class="subgroup-count">${list.length} поз.</span>
         </div>
@@ -6528,12 +6485,12 @@ function renderCatalog() {
     if (favFilterMode === 'private') {
       container.innerHTML = `
         <div class="empty-state">
-          <div style="font-size: 2.5rem; margin-bottom: 8px;">👤</div>
-          <p style="font-weight: 700; font-size: 1.05rem;">В вашем личном избранном пока пусто</p>
-          <p style="font-size: 0.82rem; color: var(--text-muted); margin: 6px auto 14px; max-width: 300px; line-height: 1.4;">
-            Нажмите на звёздочку возле любого товара и отметьте <strong>«👤 Моё личное избранное»</strong>
+          <div class="empty-state-icon">${ICONS.user}</div>
+          <p class="empty-state-title">В личном избранном пока пусто</p>
+          <p class="empty-state-desc">
+            Нажмите на звёздочку возле любого товара и отметьте <strong>«Личное избранное»</strong>
           </p>
-          <button class="btn-action-primary" style="margin: 0 auto; display: inline-flex; font-size: 0.85rem; padding: 8px 16px;" onclick="selectPrivatePill()">
+          <button class="btn-action-primary empty-state-btn" onclick="selectPrivatePill()">
             Вернуться в каталог магазина
           </button>
         </div>
@@ -6545,12 +6502,12 @@ function renderCatalog() {
       const supName = getSupplierById(activeSupplier).shortName;
       container.innerHTML = `
         <div class="empty-state">
-          <div style="font-size: 2.2rem; margin-bottom: 8px;">⭐</div>
-          <p>В разделе «${escapeHtml(supName)}» нет товаров в избранном точки [${escapeHtml(activeStore)}]${activeCategory !== 'all' ? ' в этой категории' : ''}</p>
-          <p style="font-size: 0.82rem; color: var(--text-muted); margin: 6px auto 14px; max-width: 280px; line-height: 1.4;">
-            Нажмите на звёздочку возле названия любого товара, чтобы закрепить его для магазина [${escapeHtml(activeStore)}]
+          <div class="empty-state-icon">${ICONS.starOutline}</div>
+          <p class="empty-state-title">В разделе «${escapeHtml(supName)}» нет избранного для точки «${escapeHtml(activeStore)}»</p>
+          <p class="empty-state-desc">
+            Нажмите на звёздочку возле любого товара, чтобы закрепить его для магазина «${escapeHtml(activeStore)}»
           </p>
-          <button class="btn-action-secondary" style="margin: 0 auto; display: inline-flex;" onclick="toggleFavoritesFilter('none')">
+          <button class="btn-action-secondary empty-state-btn" onclick="toggleFavoritesFilter('none')">
             Показать весь ассортимент
           </button>
         </div>
@@ -6561,13 +6518,13 @@ function renderCatalog() {
     if (activeCategory === USER_ADDED_SHEET_NAME && !searchQuery.trim()) {
       container.innerHTML = `
         <div class="empty-state">
-          <div style="font-size: 2.2rem; margin-bottom: 8px;">🆕</div>
-          <p style="font-weight: 700; font-size: 1rem;">В разделе «Добавлены пользователем» пока пусто</p>
-          <p style="font-size: 0.82rem; color: var(--text-muted); margin: 6px auto 14px; max-width: 300px; line-height: 1.4;">
-            Добавьте позицию во вкладке <strong>«✏️ Свободный ввод»</strong> и отметьте галочку «Сохранить в базу для следующих заказов».
+          <div class="empty-state-icon">${ICONS.inbox}</div>
+          <p class="empty-state-title">В разделе «Добавлены пользователем» пока пусто</p>
+          <p class="empty-state-desc">
+            Добавьте позицию во вкладке <strong>«Свободный ввод»</strong> и отметьте галочку «Сохранить в базу для следующих заказов».
           </p>
-          <button type="button" class="btn-action-primary" style="margin: 0 auto; display: inline-flex; font-size: 0.85rem; padding: 8px 16px;" onclick="switchCategory('manual')">
-            ✏️ Перейти в Свободный ввод
+          <button type="button" class="btn-action-primary empty-state-btn" onclick="switchCategory('manual')">
+            Перейти в свободный ввод
           </button>
         </div>
       `;
@@ -6583,12 +6540,13 @@ function renderCatalog() {
         const otherSupId = otherMatches[0].supplier;
         const otherSup = getSupplierById(otherSupId);
         otherFoundHtml = `
-          <div style="margin-top: 14px; padding: 12px; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px;">
-            <p style="margin: 0 0 8px; font-size: 0.88rem; color: #fde68a;">
-              Найдено в поставщике <strong>${escapeHtml(otherSup.name)}</strong> (${otherMatches.length} поз.)
+          <div class="empty-state-other">
+            <p class="empty-state-other-text">
+              Найдено у поставщика <strong>${escapeHtml(otherSup.name)}</strong> (${otherMatches.length} поз.)
             </p>
-            <button class="btn-action-primary" style="padding: 6px 14px; font-size: 0.85rem;" onclick="switchSupplier('${otherSupId}')">
-              Перейти к ${escapeHtml(otherSup.shortName)} ➔
+            <button class="btn-action-primary empty-state-btn" onclick="switchSupplier('${otherSupId}')">
+              <span>Перейти к ${escapeHtml(otherSup.shortName)}</span>
+              ${ICONS.arrowRight}
             </button>
           </div>
         `;
@@ -6597,12 +6555,11 @@ function renderCatalog() {
 
     container.innerHTML = `
       <div class="empty-state">
-        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <p>Ничего не найдено в разделе «${escapeHtml(getSupplierById(activeSupplier).shortName)}» по запросу "${escapeHtml(searchQuery)}"</p>
+        <div class="empty-state-icon">${ICONS.search}</div>
+        <p class="empty-state-title">Ничего не найдено в разделе «${escapeHtml(getSupplierById(activeSupplier).shortName)}»</p>
+        <p class="empty-state-desc">По запросу «${escapeHtml(searchQuery)}» позиций нет</p>
         ${otherFoundHtml}
-        <button class="btn-action-secondary" style="margin: 12px auto; display: inline-flex;" onclick="resetSearch()">Сбросить поиск</button>
+        <button class="btn-action-secondary empty-state-btn" onclick="resetSearch()">Сбросить поиск</button>
       </div>
     `;
     return;
@@ -6612,9 +6569,10 @@ function renderCatalog() {
   if (favFilterMode === 'private') {
     html += `
       <div class="private-mode-banner">
-        <span>👤 Моё личное избранное (${filtered.length} поз.)</span>
-        <button type="button" onclick="selectPrivatePill()" style="color: #38bdf8; font-size: 0.8rem; background: none; border: none; cursor: pointer; text-decoration: underline;">
-          Все товары ✕
+        <span>Личное избранное (${filtered.length} поз.)</span>
+        <button type="button" class="btn-banner-reset" onclick="selectPrivatePill()">
+          <span>Все товары</span>
+          ${ICONS.close}
         </button>
       </div>
     `;
@@ -6636,7 +6594,6 @@ function renderCatalog() {
       <div class="section-group">
         <div class="section-header">
           <div class="section-title">
-            <span>🔤</span>
             <span>${escapeHtml(scopeLabel)}</span>
           </div>
           <span class="section-count">${sorted.length} поз.</span>
@@ -6668,9 +6625,9 @@ function renderCatalog() {
     rest.sort(sortAlpha);
 
     const sections = [
-      { icon: '🛒', title: 'В заказе', items: inOrder },
-      { icon: '⭐', title: `Избранное (${activeStore})`, items: inFav },
-      { icon: '📦', title: 'Остальные товары', items: rest }
+      { title: 'В заказе', items: inOrder },
+      { title: `Избранное (${activeStore})`, items: inFav },
+      { title: 'Остальные товары', items: rest }
     ];
     sections.forEach(sec => {
       if (sec.items.length === 0) return;
@@ -6678,7 +6635,6 @@ function renderCatalog() {
         <div class="section-group">
           <div class="section-header">
             <div class="section-title">
-              <span>${sec.icon}</span>
               <span>${escapeHtml(sec.title)}</span>
             </div>
             <span class="section-count">${sec.items.length} поз.</span>
@@ -6846,7 +6802,6 @@ function renderCatalog() {
         <div class="section-group">
           <div class="section-header">
             <div class="section-title">
-              <span>${meta.icon}</span>
               <span>${escapeHtml(meta.label || catName)}</span>
             </div>
             <span class="section-count">${items.length} поз.</span>
@@ -6891,19 +6846,18 @@ function renderProductThumbnail(item) {
 
   if (!imageUrl) {
     return `
-      <div class="product-thumb has-stub" data-brand="${escapeHtml(brand)}" title="Фото отсутствует" style="width: 56px; height: 56px; min-width: 56px; flex-shrink: 0;">
+      <div class="product-thumb has-stub" data-brand="${escapeHtml(brand)}" title="Фото отсутствует">
         ${getProductThumbStub(brand)}
       </div>
     `;
   }
 
   return `
-    <div class="product-thumb" data-brand="${escapeHtml(brand)}" onclick="toggleThumbZoom(this, event)" title="Нажмите для увеличения (280px)" style="width: 56px; height: 56px; min-width: 56px; flex-shrink: 0;">
+    <div class="product-thumb" data-brand="${escapeHtml(brand)}" onclick="toggleThumbZoom(this, event)" title="Нажмите для увеличения">
       <img 
         src="${escapeHtml(imageUrl)}" 
         alt="${escapedName}" 
         class="product-thumb-img" 
-        style="width: 56px; height: 56px; min-width: 56px; flex-shrink: 0; object-fit: contain;" 
         loading="lazy" 
         referrerpolicy="no-referrer" 
         referrerPolicy="no-referrer" 
@@ -6941,7 +6895,7 @@ function openImagePreviewModal(src, title) {
       <div class="image-preview-box" onclick="event.stopPropagation()">
         <img id="imagePreviewImg" class="image-preview-img" src="" alt="Чипсы" referrerpolicy="no-referrer" referrerPolicy="no-referrer" />
         <div id="imagePreviewTitle" class="image-preview-title"></div>
-        <button class="image-preview-close" onclick="closeImagePreviewModal()" title="Закрыть">✕</button>
+        <button class="image-preview-close" onclick="closeImagePreviewModal()" title="Закрыть" aria-label="Закрыть">${ICONS.close}</button>
       </div>
     `;
     document.body.appendChild(modal);
@@ -7090,11 +7044,11 @@ function renderProductCard(item, subgroupBrand = null, showCategoryBadge = false
         </div>
       </div>
       <div class="stepper-control">
-        <button class="stepper-btn minus" data-action="minus" data-id="${item.id}" title="Уменьшить">−</button>
+        <button class="stepper-btn minus" data-action="minus" data-id="${item.id}" title="Уменьшить" aria-label="Уменьшить">${ICONS.minus}</button>
         <div class="stepper-value ${activeClass}" data-action="prompt" data-id="${item.id}" title="Нажмите, чтобы ввести число">
           ${qtyFormatted}
         </div>
-        <button class="stepper-btn plus" data-action="plus" data-id="${item.id}" title="Добавить">+</button>
+        <button class="stepper-btn plus" data-action="plus" data-id="${item.id}" title="Добавить" aria-label="Добавить">${ICONS.plus}</button>
       </div>
     </div>
   `;
@@ -7193,7 +7147,7 @@ function renderManualSection(container) {
   let manualListHtml = '';
   if (itemsInCurrentSup.length > 0) {
     manualListHtml = `
-      <div class="section-group" style="margin-top: 16px;">
+      <div class="section-group">
         <div class="section-header">
           <div class="section-title">Добавлено вручную для «${escapeHtml(currentSup.shortName)}» (${itemsInCurrentSup.length})</div>
         </div>
@@ -7207,10 +7161,10 @@ function renderManualSection(container) {
                 </div>
               </div>
               <div class="stepper-control">
-                <button class="stepper-btn minus" data-action="manual-minus" data-id="${item.id}">−</button>
+                <button class="stepper-btn minus" data-action="manual-minus" data-id="${item.id}" aria-label="Уменьшить">${ICONS.minus}</button>
                 <div class="stepper-value active" data-action="manual-prompt" data-id="${item.id}">${item.quantity} ${item.unit}</div>
-                <button class="stepper-btn plus" data-action="manual-plus" data-id="${item.id}">+</button>
-                <button class="stepper-btn" style="color: #ef4444;" data-action="manual-del" data-id="${item.id}" title="Удалить">${ICONS.trash}</button>
+                <button class="stepper-btn plus" data-action="manual-plus" data-id="${item.id}" aria-label="Добавить">${ICONS.plus}</button>
+                <button class="stepper-btn stepper-btn-danger" data-action="manual-del" data-id="${item.id}" title="Удалить" aria-label="Удалить">${ICONS.trash}</button>
               </div>
             </div>
           `).join('')}
@@ -7222,20 +7176,20 @@ function renderManualSection(container) {
   container.innerHTML = `
     <div class="manual-card">
       <div class="manual-card-title">
-        ✏️ Добавить позицию для «${escapeHtml(currentSup.name)}»
+        Добавить позицию для «${escapeHtml(currentSup.name)}»
       </div>
       <form id="formManual" class="manual-form-grid" onsubmit="handleManualSubmit(event)">
         <div class="form-group">
           <label>Наименование товара</label>
-          <input type="text" id="manualName" class="form-control" placeholder="Например: Пакеты фасовочные 500 шт" required />
+          <input type="text" id="manualName" class="form-control" placeholder="Пакеты фасовочные 500 шт" required />
         </div>
         <div class="form-row">
-          <div class="form-group" style="flex: 2;">
+          <div class="form-group form-group-grow">
             <label>Количество</label>
             <input type="number" id="manualQty" class="form-control" step="0.1" min="0.1" value="1" required />
           </div>
-          <div class="form-group" style="flex: 2;">
-            <label>Ед. измерения</label>
+          <div class="form-group form-group-grow">
+            <label>Единица измерения</label>
             <select id="manualUnit" class="form-control">
               <option value="шт">шт</option>
               <option value="уп">уп</option>
@@ -7297,13 +7251,13 @@ function handleManualSubmit(e) {
         if (saveCheckEl) saveCheckEl.checked = false;
 
         const existingCatLabel = (CATEGORY_META[existing.category] && CATEGORY_META[existing.category].label) || existing.category;
-        showToast(`ℹ️ «${existing.name}» уже есть в базе (${existingCatLabel}) — добавлено в заказ (${qty} ${existing.unit})`);
+        showToast(`«${existing.name}» уже есть в базе (${existingCatLabel}) — добавлено в заказ (${qty} ${existing.unit})`);
         renderSupplierNav();
         renderCategoryTabs();
         renderCatalog();
         updateOrderBar();
       } else {
-        showToast(`⚠️ «${existing.name}» уже есть в базе у поставщика «${existingSup.shortName}»!`, true);
+        showToast(`«${existing.name}» уже есть в базе у поставщика «${existingSup.shortName}»`, true);
       }
       return;
     }
@@ -7364,7 +7318,7 @@ function handleManualSubmit(e) {
     if (qtyEl) qtyEl.value = '1';
     if (saveCheckEl) saveCheckEl.checked = false;
 
-    showToast(`✅ «${name}» сохранён в базу и добавлен в заказ (${qty} ${unit})`);
+    showToast(`«${name}» сохранён в базу и добавлен в заказ (${qty} ${unit})`);
     renderSupplierNav();
     renderCategoryTabs();
     renderCatalog();
@@ -7456,7 +7410,7 @@ function deleteCustomItemFromBase(itemId) {
   renderCategoryTabs();
   renderCatalog();
   updateOrderBar();
-  showToast(`🗑️ «${item.name}» удалён из базы`);
+  showToast(`«${item.name}» удалён из базы`);
 }
 
 function attachManualEvents(container) {
@@ -7580,13 +7534,13 @@ function updateOrderBar() {
 
       let totalStr = parts.join(' • ') || `${totals.count} поз.`;
       if (otherActiveSups.length > 0) {
-        const otherStr = otherActiveSups.map(s => `${s.icon} ${getOrderTotals(s.id).count}`).join(' ');
-        totalStr += ` | др: ${otherStr}`;
+        const otherStr = otherActiveSups.map(s => `${s.shortName}: ${getOrderTotals(s.id).count}`).join(', ');
+        totalStr += ` · ${otherStr}`;
       }
       totalEl.textContent = totalStr;
     } else {
-      countEl.textContent = `В [${currentSup.shortName}] пусто`;
-      const otherStr = otherActiveSups.map(s => `${s.icon} ${s.shortName}: ${getOrderTotals(s.id).count} поз.`).join(', ');
+      countEl.textContent = `${currentSup.shortName}: 0 поз.`;
+      const otherStr = otherActiveSups.map(s => `${s.shortName}: ${getOrderTotals(s.id).count} поз.`).join(', ');
       totalEl.textContent = otherStr;
     }
   } else {
@@ -8140,7 +8094,6 @@ function renderOrderModalContent() {
     const badgeClass = sTotals.count > 0 ? 'has-items' : '';
     return `
           <button class="modal-sup-tab ${isActive}" onclick="switchModalSupplier('${s.id}')">
-            <span>${s.icon}</span>
             <span>${escapeHtml(s.shortName)}</span>
             <span class="badge ${badgeClass}">${sTotals.count}</span>
           </button>
@@ -8152,10 +8105,10 @@ function renderOrderModalContent() {
   if (totals.count === 0) {
     body.innerHTML = `
       ${supplierTabsHtml}
-      <div class="empty-state" style="padding: 24px 12px;">
-        <p>В заказе для <strong>«${escapeHtml(currentSup.name)}»</strong> пока нет товаров.</p>
-        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
-          Выберите нужные позиции в каталоге или переключите поставщика вверху.
+      <div class="empty-state">
+        <p class="empty-state-title">В заказе для «${escapeHtml(currentSup.name)}» пока нет позиций</p>
+        <p class="empty-state-desc">
+          Выберите товары в каталоге или переключите поставщика вверху.
         </p>
       </div>
     `;
@@ -8177,13 +8130,13 @@ function renderOrderModalContent() {
     const meta = CATEGORY_META[it.category] || { label: it.category };
     itemsHtml += `
         <div class="order-item-row" data-id="${it.id}">
-          <div style="flex: 1; min-width: 0;">
+          <div class="order-item-info">
             <div class="order-item-title">${escapeHtml(it.name)}</div>
             <div class="order-item-sub">${escapeHtml(meta.label || it.category)}</div>
           </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
+          <div class="order-item-actions">
             <div class="order-item-qty">${qty} ${it.unit}</div>
-            <button class="btn-icon danger" style="width: 32px; height: 32px;" onclick="removeOrderItem('${it.id}')" title="Убрать из заказа">
+            <button class="btn-icon btn-icon-sm danger" onclick="removeOrderItem('${it.id}')" title="Убрать из заказа" aria-label="Убрать из заказа">
               ${ICONS.trash}
             </button>
           </div>
@@ -8194,13 +8147,13 @@ function renderOrderModalContent() {
   manualItems.filter(m => (m.supplier || 'snacks') === modalActiveSupplier).forEach(it => {
     itemsHtml += `
       <div class="order-item-row" data-id="${it.id}">
-        <div style="flex: 1; min-width: 0;">
+        <div class="order-item-info">
           <div class="order-item-title">${escapeHtml(it.name)}</div>
-          <div class="order-item-sub">Свободный ввод • ${escapeHtml(it.category || '')}</div>
+          <div class="order-item-sub">Свободный ввод · ${escapeHtml(it.category || '')}</div>
         </div>
-        <div style="display: flex; align-items: center; gap: 8px;">
+        <div class="order-item-actions">
           <div class="order-item-qty">${it.quantity} ${it.unit}</div>
-          <button class="btn-icon danger" style="width: 32px; height: 32px;" onclick="removeManualItem('${it.id}')" title="Убрать из заказа">
+          <button class="btn-icon btn-icon-sm danger" onclick="removeManualItem('${it.id}')" title="Убрать из заказа" aria-label="Убрать из заказа">
             ${ICONS.trash}
           </button>
         </div>
@@ -8213,23 +8166,23 @@ function renderOrderModalContent() {
   body.innerHTML = `
     ${supplierTabsHtml}
 
-    <div style="margin-bottom: 16px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-        <div style="font-size: 0.82rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">
-          Товары [${escapeHtml(currentSup.shortName)}] (${totals.count}):
+    <div class="order-section-block">
+      <div class="order-section-top">
+        <div class="order-section-label">
+          Товары «${escapeHtml(currentSup.shortName)}» (${totals.count})
         </div>
-        <button class="btn-text-danger" onclick="confirmResetCurrentSupplier()" style="font-size: 0.75rem; background: none; border: none; color: #ef4444; cursor: pointer;">
+        <button class="btn-text-danger" onclick="confirmResetCurrentSupplier()">
           Очистить ${escapeHtml(currentSup.shortName)}
         </button>
       </div>
       ${itemsHtml}
     </div>
 
-    <div style="margin-top: 18px;">
-      <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase; font-weight: 700;">
-        Сообщение для поставщика «${escapeHtml(currentSup.name)}»:
+    <div class="order-preview-block">
+      <div class="order-preview-label">
+        Сообщение для поставщика «${escapeHtml(currentSup.name)}»
       </div>
-      <textarea id="orderTextPreview" class="form-control" style="height: 130px; font-family: monospace; font-size: 0.8rem; line-height: 1.4; resize: none;" readonly>${escapeHtml(previewText)}</textarea>
+      <textarea id="orderTextPreview" class="form-control order-preview-textarea" readonly>${escapeHtml(previewText)}</textarea>
     </div>
   `;
 }
@@ -8321,14 +8274,14 @@ async function copyOrderToClipboard() {
   const copied = await copyTextToClipboard(text);
 
   if (copied) {
-    showToast(`📋 Заказ [${sup.shortName}] скопирован в буфер!`);
+    showToast(`Заказ «${sup.shortName}» скопирован в буфер`);
 
     // Tactile/visual feedback on button for mobile/iOS users
     if (btn) {
       btn.classList.add('copied');
       const originalText = label ? label.textContent : (btn.textContent || '');
       if (label) {
-        label.textContent = '✓ Заказ скопирован в буфер!';
+        label.textContent = 'Скопировано в буфер';
       }
       setTimeout(() => {
         btn.classList.remove('copied');
@@ -8372,14 +8325,14 @@ async function shareOrder() {
 // Download Excel (.xlsx) file via SheetJS
 function downloadOrderExcel() {
   if (typeof XLSX === 'undefined') {
-    showToast('Библиотека Excel еще загружается...', true);
+    showToast('Библиотека Excel ещё загружается', true);
     return;
   }
 
   const sup = getSupplierById(modalActiveSupplier);
   const totals = getOrderTotals(modalActiveSupplier);
   if (totals.count === 0) {
-    showToast(`Заказ для «${sup.shortName}» пуст!`, true);
+    showToast(`Заказ для «${sup.shortName}» пуст`, true);
     return;
   }
 
@@ -8451,7 +8404,7 @@ function downloadOrderExcel() {
 
   const today = new Date().toISOString().slice(0, 10);
   XLSX.writeFile(wb, `Заказ_${activeStore}_${sup.shortName}_${today}.xlsx`);
-  showToast(`📥 Excel для «${sup.shortName}» скачан!`);
+  showToast(`Excel для «${sup.shortName}» скачан`);
 }
 
 // Reset current supplier order
@@ -8473,7 +8426,7 @@ function confirmResetCurrentSupplier() {
       renderSupplierNav();
       updateOrderBar();
       renderCatalog();
-      showToast(`🗑️ Заказ [${sup.shortName}] очищен`);
+      showToast(`Заказ «${sup.shortName}» очищен`);
     }
   );
 }
@@ -8491,7 +8444,7 @@ function confirmResetOrder() {
       renderCatalog();
       updateOrderBar();
       closeOrderModal();
-      showToast('🗑️ Все заказы очищены (избранное сохранено)');
+      showToast('Все заказы очищены, избранное сохранено');
     }
   );
 }
@@ -8523,7 +8476,7 @@ function openQuantityPrompt(title, currentVal, unit, callback) {
   const dConfirm = document.getElementById('dialogConfirm');
 
   dTitle.textContent = 'Количество';
-  dDesc.textContent = `${title} (${unit}):`;
+  dDesc.textContent = `${title} (${unit})`;
   dInput.value = currentVal || '';
   dInput.style.display = 'block';
   dConfirm.className = 'btn-dialog confirm';

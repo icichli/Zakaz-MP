@@ -4,134 +4,136 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#12110f">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="Удобная система формирования заказа снеков для пивных магазинов">
+  <meta name="description" content="Система формирования заказа снеков и расходников для пивных магазинов">
   <title>Заказ Снеков</title>
 
-  <link rel="stylesheet" href="css/styles.css?v=3.0.4">
-  <link rel="manifest" href="manifest.json?v=3.0.1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=4.0.0">
+  <link rel="manifest" href="manifest.json?v=4.0.0">
 </head>
 
 <body>
 
-  <!-- Global SVG Defs (Gradient for Split Star: Half Gold #f59e0b, Half Blue #38bdf8) -->
-  <svg style="position: absolute; width: 0; height: 0; overflow: hidden;" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="splitStarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="50%" stop-color="#f59e0b"></stop>
-        <stop offset="50%" stop-color="#38bdf8"></stop>
-      </linearGradient>
-    </defs>
-  </svg>
-
   <!-- App Header -->
   <header class="app-header">
-    <div class="header-top">
-      <div class="brand-title">
-        <span>🍺</span>
-        <span>Заказ Снеков</span>
-        <span class="brand-badge">Пиво & Закуски</span>
-      </div>
-      <div class="header-actions">
-        <button id="btnSync" class="btn-icon" onclick="syncFromGoogleSheets(true)"
-          title="Синхронизировать с Google Таблицей">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="23 4 23 10 17 10"></polyline>
-            <polyline points="1 20 1 14 7 14"></polyline>
-            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-          </svg>
-        </button>
-        <button class="btn-icon" onclick="openSettingsModal()" title="Настройки таблицы">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path
-              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
-            </path>
-          </svg>
-        </button>
-        <button class="btn-icon danger" onclick="confirmResetOrder()" title="Очистить заказ">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="3 6 5 6 21 6"></polyline>
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Active Store Header Bar & Switch Store Button -->
-    <div class="store-bar">
-      <div class="store-bar-inner">
-        <div id="activeStoreBadge" class="active-store-badge store-badge-bitca" title="Текущий активный магазин">
-          <span class="active-store-dot"></span>
-          <span class="active-store-label">Точка:</span>
-          <span id="activeStoreName" class="active-store-name">Битца</span>
-          <span id="activeStoreFavBadge" class="active-store-fav-badge" title="Товаров в избранном магазина">⭐ 0</span>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-title">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+              <path d="m3.3 7 8.7 5 8.7-5"></path>
+              <path d="M12 22V12"></path>
+            </svg>
+          </span>
+          <span>Заказ Снеков</span>
         </div>
-        <button type="button" id="btnChangeStore" class="btn-change-store" onclick="handleChangeStore()"
-          title="Сменить магазин (требуется PIN)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="1 4 1 10 7 10"></polyline>
-            <polyline points="23 20 23 14 17 14"></polyline>
-            <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
-          </svg>
-          <span>Сменить магазин</span>
-        </button>
+        <div class="header-actions">
+          <button id="btnSync" class="btn-icon" onclick="syncFromGoogleSheets(true)"
+            title="Синхронизировать с Google Таблицей" aria-label="Синхронизировать с таблицей">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+          </button>
+          <button class="btn-icon" onclick="openSettingsModal()" title="Настройки" aria-label="Настройки">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+          <button class="btn-icon danger" onclick="confirmResetOrder()" title="Очистить заказ" aria-label="Очистить заказ">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          </button>
+        </div>
       </div>
-    </div>
 
-    <!-- Quick Search Bar -->
-    <div class="search-container">
-      <div class="search-input-wrapper">
-        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input type="text" id="searchInput" class="search-input" placeholder="Быстрый поиск по названию..."
-          autocomplete="off" autocorrect="off" spellcheck="false" inputmode="search" enterkeyhint="search">
-        <button id="searchClear" class="search-clear" style="display: none;" title="Очистить">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
+      <!-- Active Store Header Bar & Switch Store Button -->
+      <div class="store-bar">
+        <div class="store-bar-inner">
+          <div id="activeStoreBadge" class="active-store-badge store-badge-bitca" title="Текущая торговая точка">
+            <span class="active-store-dot"></span>
+            <span class="active-store-label">Точка</span>
+            <span id="activeStoreName" class="active-store-name">Битца</span>
+            <span id="activeStoreFavBadge" class="active-store-fav-badge" title="Товаров в избранном магазина">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              <span id="activeStoreFavCount">0</span>
+            </span>
+          </div>
+          <button type="button" id="btnChangeStore" class="btn-change-store" onclick="handleChangeStore()"
+            title="Сменить магазин (требуется PIN)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="m16 3 4 4-4 4"></path>
+              <path d="M20 7H4"></path>
+              <path d="m8 21-4-4 4-4"></path>
+              <path d="M4 17h16"></path>
+            </svg>
+            <span>Сменить точку</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Search Bar -->
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Поиск по названию"
+            autocomplete="off" autocorrect="off" spellcheck="false" inputmode="search" enterkeyhint="search">
+          <button id="searchClear" class="search-clear" style="display: none;" title="Очистить" aria-label="Очистить поиск">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <button id="btnFavFilter" class="btn-fav-filter" onclick="toggleFavoritesFilter()"
+          title="Показать только избранные товары" aria-label="Фильтр избранного">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polygon
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+            </polygon>
+          </svg>
+          <span id="favFilterBadge" class="fav-filter-badge" style="display: none;">0</span>
         </button>
       </div>
-      <button id="btnFavFilter" class="btn-fav-filter" onclick="toggleFavoritesFilter()"
-        title="Показать только избранные товары" aria-label="Фильтр избранного">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <polygon
-            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
-          </polygon>
-        </svg>
-        <span id="favFilterBadge" class="fav-filter-badge" style="display: none;">0</span>
-      </button>
     </div>
   </header>
 
-  <!-- Supplier Switcher Bar (Снеки / Расходники / Ярмарка) -->
-  <div id="supplierNav" class="supplier-nav"></div>
-
-  <!-- Category Navigation Tabs -->
-  <nav id="categoryNav" class="category-nav"></nav>
-
-  <!-- Subcategory / Brand Filter Chips -->
-  <div id="subcatChips" class="subcat-chips"></div>
+  <!-- Navigation Strip (Suppliers, Categories, Brand Chips) -->
+  <div class="nav-band">
+    <div id="supplierNav" class="supplier-nav"></div>
+    <nav id="categoryNav" class="category-nav"></nav>
+    <div id="subcatChips" class="subcat-chips"></div>
+  </div>
 
   <!-- Main Catalog Content Container -->
   <main id="catalogContent" class="catalog-content">
     <div class="empty-state">
-      <p>Загрузка каталога снеков...</p>
+      <p>Загрузка каталога</p>
     </div>
   </main>
 
   <!-- Scroll to Top Floating Button -->
   <button id="btnScrollTop" class="btn-scroll-top" onclick="scrollToTop()" title="Вернуться наверх"
     aria-label="Вернуться наверх">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
       stroke-linecap="round" stroke-linejoin="round">
       <polyline points="18 15 12 9 6 15"></polyline>
     </svg>
@@ -146,7 +148,10 @@
       </div>
       <button class="btn-view-order" onclick="openOrderModal()">
         <span>Оформить заказ</span>
-        <span>🛒</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"></path>
+          <path d="m12 5 7 7-7 7"></path>
+        </svg>
       </button>
     </div>
   </div>
@@ -157,15 +162,19 @@
       <div class="modal-drag-handle"></div>
       <div class="modal-header">
         <div class="modal-title">
-          <span>🛒</span>
           <span>Ваш заказ</span>
         </div>
-        <button class="modal-close" onclick="closeOrderModal()" title="Закрыть">✕</button>
+        <button class="modal-close" onclick="closeOrderModal()" title="Закрыть" aria-label="Закрыть">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
       <div id="orderModalBody" class="modal-body"></div>
       <div class="modal-footer">
         <button class="btn-action-primary" id="btnCopyOrder" type="button" onclick="copyOrderToClipboard()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -173,23 +182,23 @@
         </button>
         <div class="action-row">
           <button class="btn-action-secondary" type="button" onclick="shareOrder()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="18" cy="5" r="3"></circle>
               <circle cx="6" cy="12" r="3"></circle>
               <circle cx="18" cy="19" r="3"></circle>
               <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
               <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
             </svg>
-            Поделиться
+            <span>Поделиться</span>
           </button>
           <button class="btn-action-secondary" type="button" onclick="downloadOrderExcel()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
               <polyline points="14 2 14 8 20 8"></polyline>
               <line x1="8" y1="13" x2="16" y2="17"></line>
               <line x1="16" y1="13" x2="8" y2="17"></line>
             </svg>
-            Excel (.xlsx)
+            <span>Excel (.xlsx)</span>
           </button>
         </div>
       </div>
@@ -201,80 +210,104 @@
     <div class="modal-container">
       <div class="modal-drag-handle"></div>
       <div class="modal-header">
-        <div class="modal-title">⚙️ Настройки источника данных</div>
-        <button class="modal-close" onclick="closeSettingsModal()">✕</button>
+        <div class="modal-title">Настройки источника данных</div>
+        <button class="modal-close" onclick="closeSettingsModal()" title="Закрыть" aria-label="Закрыть">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
       <div class="modal-body">
-        <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 12px;">
-          Приложение автоматически загружает товары из опубликованной Google Таблицы:
+        <p class="settings-desc">
+          Приложение автоматически загружает товары из опубликованной Google Таблицы.
         </p>
-        <div class="form-group" style="margin-bottom: 14px;">
-          <label>Ссылка на CSV Google Таблицы</label>
-          <input type="text" id="settingsSheetUrl" class="form-control" style="font-size: 0.82rem;" />
+        <div class="form-group">
+          <label for="settingsSheetUrl">Ссылка на CSV Google Таблицы</label>
+          <input type="text" id="settingsSheetUrl" class="form-control form-control-mono" />
         </div>
-        <div class="form-group" style="margin-bottom: 14px;">
-          <label>URL скрипта Apps Script (веб-приложение для избранного)</label>
-          <input type="text" id="settingsAppsScriptUrl" class="form-control"
+        <div class="form-group">
+          <label for="settingsAppsScriptUrl">URL скрипта Apps Script (синхронизация избранного)</label>
+          <input type="text" id="settingsAppsScriptUrl" class="form-control form-control-mono"
             value="https://script.google.com/macros/s/AKfycbyR0Mjnf8-VhnvEYCdc-i0sqjvxj8Kdw8Kxjc3BdrNvckL0baNvkt3cBtWvhAanC_s/exec"
-            placeholder="https://script.google.com/macros/s/.../exec" style="font-size: 0.82rem;" />
+            placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
-        <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
-          💡 Чтобы обновить ассортимент, просто добавьте или измените строки в вашей таблице Google Sheets и нажмите
-          кнопку обновления 🔄 в шапке приложения.
+        <p class="settings-hint">
+          Чтобы обновить ассортимент, измените строки в Google Таблице и нажмите кнопку синхронизации в шапке.
         </p>
 
         <!-- Favorites Backup & Restore Section -->
-        <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-color);">
-          <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">
-            💾 Резервная копия избранного (Битца, Битца2, БП, Олимп)
+        <div class="settings-section">
+          <div class="settings-section-title">
+            Резервная копия избранного (Битца, Битца2, БП, Олимп)
           </div>
-          <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">
-            Сохраните файл бэкапа или перенесите избранное на телефон сменщика:
+          <p class="settings-section-desc">
+            Сохраните файл бэкапа или перенесите избранное на телефон сменщика.
           </p>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
-            <button type="button" class="btn-action-secondary" onclick="exportFavoritesJson()"
-              style="font-size: 0.78rem; padding: 8px;">
-              📥 Скачать .json
+          <div class="settings-grid-2">
+            <button type="button" class="btn-action-secondary btn-compact" onclick="exportFavoritesJson()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Скачать .json</span>
             </button>
-            <button type="button" class="btn-action-secondary"
-              onclick="document.getElementById('importFavFileInput').click()" style="font-size: 0.78rem; padding: 8px;">
-              📤 Загрузить .json
+            <button type="button" class="btn-action-secondary btn-compact"
+              onclick="document.getElementById('importFavFileInput').click()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>Загрузить .json</span>
             </button>
-            <input type="file" id="importFavFileInput" accept=".json" style="display: none;"
+            <input type="file" id="importFavFileInput" accept=".json" class="sr-only-input"
               onchange="importFavoritesJsonFile(event)" />
           </div>
-          <div style="display: flex; gap: 8px; margin-bottom: 8px;">
-            <button type="button" class="btn-action-secondary" onclick="copyFavoritesBackupText()"
-              style="flex: 1; font-size: 0.78rem; padding: 8px;">
-              📋 Скопировать код
+          <div class="settings-grid-2">
+            <button type="button" class="btn-action-secondary btn-compact" onclick="copyFavoritesBackupText()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Скопировать код</span>
             </button>
-            <button type="button" class="btn-action-secondary" onclick="promptImportFavoritesText()"
-              style="flex: 1; font-size: 0.78rem; padding: 8px;">
-              📥 Вставить код
+            <button type="button" class="btn-action-secondary btn-compact" onclick="promptImportFavoritesText()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+              </svg>
+              <span>Вставить код</span>
             </button>
           </div>
-          <button type="button" class="btn-action-secondary" onclick="shareStoreSetupLink()"
-            style="width: 100%; font-size: 0.78rem; padding: 8px; color: var(--accent-amber); border-color: rgba(245, 158, 11, 0.4);">
-            🔗 Ссылка для настройки точки
+          <button type="button" class="btn-action-secondary btn-compact btn-full btn-accent-outline" onclick="shareStoreSetupLink()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <span>Ссылка для настройки точки</span>
           </button>
         </div>
 
-        <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-color);">
-          <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">
+        <div class="settings-section">
+          <div class="settings-section-title">
             Управление кэшем приложения
           </div>
-          <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">
-            Если приложение показывает старую версию или не видит изменений с GitHub, нажмите кнопку ниже:
+          <p class="settings-section-desc">
+            Если приложение показывает старую версию или не видит изменений, очистите кэш.
           </p>
-          <button type="button" class="btn-action-secondary"
-            style="width: 100%; color: #f87171; border-color: rgba(239, 68, 68, 0.4);" onclick="forceAppUpdate()">
-            🗑️ Очистить кэш и перезагрузить
+          <button type="button" class="btn-action-secondary btn-compact btn-full btn-danger-outline" onclick="forceAppUpdate()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            <span>Очистить кэш и перезагрузить</span>
           </button>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn-action-primary" style="background: var(--accent-amber); color: #0f172a;"
-          onclick="saveSettings()">
+        <button class="btn-action-primary" onclick="saveSettings()">
           Сохранить и обновить
         </button>
       </div>
@@ -286,10 +319,15 @@
     <div class="modal-container fav-modal-container" onclick="event.stopPropagation()">
       <div class="modal-drag-handle"></div>
       <div class="modal-header">
-        <div class="modal-title">⭐ Настройка избранного</div>
-        <button class="modal-close" onclick="closeFavModal()" title="Закрыть">✕</button>
+        <div class="modal-title">Настройка избранного</div>
+        <button class="modal-close" onclick="closeFavModal()" title="Закрыть" aria-label="Закрыть">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
-      <div class="modal-body" style="padding-top: 4px;">
+      <div class="modal-body fav-modal-body">
         <div id="favModalItemName" class="fav-modal-item-name">Название товара</div>
         <div class="fav-options-list">
           <!-- Option 1: Store Favorites -->
@@ -297,11 +335,13 @@
             <input type="checkbox" id="favCheckStore" class="fav-checkbox" onchange="toggleFavModalCheck('store')">
             <div class="fav-option-content">
               <div class="fav-option-title">
-                <span>⭐</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
                 <span id="favOptionStoreTitle">Избранное магазина (Битца)</span>
               </div>
               <div class="fav-option-desc">
-                Видят все продавцы этой точки, синхронизируется в Google Таблицу
+                Видят все продавцы этой точки, синхронизируется с Google Таблицей
               </div>
             </div>
           </label>
@@ -312,17 +352,20 @@
               onchange="toggleFavModalCheck('private')">
             <div class="fav-option-content">
               <div class="fav-option-title">
-                <span>👤</span>
-                <span>Моё личное избранное</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>Личное избранное</span>
               </div>
               <div class="fav-option-desc">
-                Сохраняется только на этом телефоне (для ваших личных заметок)
+                Сохраняется только на этом устройстве для личных заметок
               </div>
             </div>
           </label>
         </div>
       </div>
-      <div class="modal-footer" style="padding-top: 10px;">
+      <div class="modal-footer">
         <button type="button" class="btn-action-primary" onclick="closeFavModal()">
           Готово
         </button>
@@ -334,9 +377,8 @@
   <div id="dialogOverlay" class="dialog-overlay">
     <div class="dialog-box">
       <div id="dialogTitle" class="dialog-title">Количество</div>
-      <div id="dialogDesc" class="dialog-desc">Введите значение:</div>
-      <input type="number" id="dialogInput" class="form-control" step="0.1" min="0"
-        style="font-size: 1.2rem; font-weight: 700; text-align: center; margin-bottom: 16px;" />
+      <div id="dialogDesc" class="dialog-desc">Введите значение</div>
+      <input type="number" id="dialogInput" class="form-control dialog-number-input" step="0.1" min="0" />
       <div class="dialog-buttons">
         <button class="btn-dialog cancel" onclick="closeDialog()">Отмена</button>
         <button id="dialogConfirm" class="btn-dialog confirm" onclick="confirmDialogAction()">Сохранить</button>
@@ -347,10 +389,15 @@
   <!-- 280px Image Preview Modal -->
   <div id="imagePreviewModal" class="image-preview-modal" onclick="closeImagePreviewModal()">
     <div class="image-preview-box" onclick="event.stopPropagation()">
-      <img id="imagePreviewImg" class="image-preview-img" src="" alt="Превью Pringles" referrerpolicy="no-referrer"
+      <img id="imagePreviewImg" class="image-preview-img" src="" alt="Превью товара" referrerpolicy="no-referrer"
         referrerPolicy="no-referrer" />
       <div id="imagePreviewTitle" class="image-preview-title"></div>
-      <button class="image-preview-close" onclick="closeImagePreviewModal()" title="Закрыть">✕</button>
+      <button class="image-preview-close" onclick="closeImagePreviewModal()" title="Закрыть" aria-label="Закрыть">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
     </div>
   </div>
 
@@ -362,7 +409,15 @@
       <!-- Step 1: 4 Large Store Selection Buttons -->
       <div id="gateStepStores" class="gate-step">
         <div class="gate-brand">
-          <span class="gate-brand-icon">🏪</span>
+          <div class="gate-brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path>
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+              <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"></path>
+              <path d="M2 7h20"></path>
+              <path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"></path>
+            </svg>
+          </div>
           <h1 id="gateTitle" class="gate-title">Выбор магазина</h1>
           <p class="gate-desc">Выберите торговую точку для работы с ассортиментом и заказами</p>
         </div>
@@ -374,7 +429,12 @@
               <span class="gate-store-title">Битца</span>
               <span class="gate-store-key">bitca</span>
             </div>
-            <span class="gate-store-arrow">→</span>
+            <span class="gate-store-arrow" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </span>
           </button>
 
           <button type="button" class="gate-store-btn store-bitca2" onclick="selectGateStore('bitca2')">
@@ -383,7 +443,12 @@
               <span class="gate-store-title">Битца2</span>
               <span class="gate-store-key">bitca2</span>
             </div>
-            <span class="gate-store-arrow">→</span>
+            <span class="gate-store-arrow" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </span>
           </button>
 
           <button type="button" class="gate-store-btn store-bp" onclick="selectGateStore('bp')">
@@ -392,7 +457,12 @@
               <span class="gate-store-title">БП</span>
               <span class="gate-store-key">bp</span>
             </div>
-            <span class="gate-store-arrow">→</span>
+            <span class="gate-store-arrow" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </span>
           </button>
 
           <button type="button" class="gate-store-btn store-olimp" onclick="selectGateStore('olimp')">
@@ -401,7 +471,12 @@
               <span class="gate-store-title">Олимп</span>
               <span class="gate-store-key">olimp</span>
             </div>
-            <span class="gate-store-arrow">→</span>
+            <span class="gate-store-arrow" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </span>
           </button>
         </div>
       </div>
@@ -413,7 +488,7 @@
             <span class="gate-active-dot"></span>
             <span id="gateActiveStoreName" class="gate-active-name">Битца</span>
           </div>
-          <h2 class="gate-title" style="font-size: 1.35rem; margin-top: 10px;">Введите PIN-код</h2>
+          <h2 class="gate-title gate-pin-title">Введите PIN-код</h2>
           <p class="gate-desc">Введите 4-значный код для доступа к магазину</p>
         </div>
 
@@ -427,7 +502,7 @@
 
           <div id="gatePinLoader" class="gate-pin-loader" style="display: none;">
             <div class="gate-spinner"></div>
-            <span>Проверка PIN-кода...</span>
+            <span>Проверка PIN-кода</span>
           </div>
 
           <div class="gate-pin-actions">
@@ -435,7 +510,11 @@
               Войти
             </button>
             <button type="button" id="btnGateBack" class="gate-btn-back" onclick="backToStoreSelection()">
-              ← Назад к выбору магазина
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m12 19-7-7 7-7"></path>
+                <path d="M19 12H5"></path>
+              </svg>
+              <span>Назад к выбору магазина</span>
             </button>
           </div>
         </form>
@@ -449,7 +528,7 @@
 
   <!-- Vendor Scripts & Application -->
   <script src="vendor/xlsx.full.min.js"></script>
-  <script src="js/app.js?v=3.0.19"></script>
+  <script src="js/app.js?v=4.0.0"></script>
 </body>
 
 </html>
