@@ -4763,6 +4763,13 @@ function isItemStoreFav(id, store = activeStore) {
   return !!(storeFavorites[store] && storeFavorites[store].has(id));
 }
 
+function isStopListSheetName(name) {
+  const l = String(name || '').toLowerCase().trim();
+  return l === 'стоп-лист' || l === 'стоп лист' || l === 'стоплист' ||
+    l.includes('стоп-лист') || l.includes('стоп лист') || l.includes('стоплист') ||
+    l === 'stop-list' || l === 'stop list' || l === 'stoplist';
+}
+
 function isItemStopped(id, store = activeStore) {
   return !!(storeStopList[store] && storeStopList[store].has(id));
 }
@@ -4804,8 +4811,15 @@ function toggleStoreStop(id, event) {
 function getStoppedItemsForActiveSupplier() {
   const stopSet = storeStopList[activeStore];
   if (!stopSet || stopSet.size === 0) return [];
+  const seenIds = new Set();
   return catalog
-    .filter(item => item.supplier === activeSupplier && stopSet.has(item.id))
+    .filter(item => {
+      if (!item || item.supplier !== activeSupplier || !stopSet.has(item.id)) return false;
+      if (isStopListSheetName(item.category)) return false;
+      if (seenIds.has(item.id)) return false;
+      seenIds.add(item.id);
+      return true;
+    })
     .sort(compareCatalogItems);
 }
 
@@ -5588,9 +5602,31 @@ async function loadCatalog() {
     try {
       const parsed = JSON.parse(cachedCatalog);
       if (Array.isArray(parsed) && parsed.length >= 350 && parsed[0].supplier !== undefined) {
-        catalog = parsed;
+        const cleanedParsed = parsed.filter(item => item && !isStopListSheetName(item.category));
+        const removedFakeCount = parsed.length - cleanedParsed.length;
+        catalog = cleanedParsed;
         if (cachedSuppliers) {
-          suppliers = sortSuppliersList(JSON.parse(cachedSuppliers));
+          const parsedSups = JSON.parse(cachedSuppliers).map(sup => ({
+            ...sup,
+            categories: Array.isArray(sup.categories)
+              ? sup.categories.filter(cat => !isStopListSheetName(cat))
+              : sup.categories
+          }));
+          suppliers = sortSuppliersList(parsedSups);
+          if (removedFakeCount > 0) {
+            try {
+              localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(cleanedParsed));
+              localStorage.setItem(SUPPLIERS_CACHE_KEY, JSON.stringify(suppliers));
+            } catch (err) {
+              console.warn('Cache cleanup save notice:', err);
+            }
+          }
+        } else if (removedFakeCount > 0) {
+          try {
+            localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(cleanedParsed));
+          } catch (err) {
+            console.warn('Cache cleanup save notice:', err);
+          }
         }
         validCache = true;
       }
@@ -6037,7 +6073,7 @@ function parseGoogleSheetWorkbook(wb) {
 
   let sheetNames = wb.SheetNames.filter(s => {
     const l = s.toLowerCase().trim();
-    if (s === supSheetName || l.includes('избран') || l.includes('favorite')) return false;
+    if (s === supSheetName || l.includes('избран') || l.includes('favorite') || isStopListSheetName(s)) return false;
     if (l === 'весь ассортимент' || l.includes('весь ассортимент')) {
       // Exclude "Весь ассортимент" if 14 product sheets are already present (avoids duplicates)
       return !hasIndividualSnackSheets;
@@ -6499,12 +6535,12 @@ function renderCategoryTabs() {
 
   if (currentSup && Array.isArray(currentSup.categories)) {
     currentSup.categories.forEach(cat => {
-      if (cat !== USER_ADDED_SHEET_NAME && presentCategories.has(cat)) orderedCats.push(cat);
+      if (cat !== USER_ADDED_SHEET_NAME && !isStopListSheetName(cat) && presentCategories.has(cat)) orderedCats.push(cat);
     });
   }
 
   presentCategories.forEach(cat => {
-    if (cat !== USER_ADDED_SHEET_NAME && !orderedCats.includes(cat)) orderedCats.push(cat);
+    if (cat !== USER_ADDED_SHEET_NAME && !isStopListSheetName(cat) && !orderedCats.includes(cat)) orderedCats.push(cat);
   });
 
   orderedCats.push(USER_ADDED_SHEET_NAME);
