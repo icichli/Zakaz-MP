@@ -1,4 +1,4 @@
-const CACHE_NAME = 'snack-order-v38';
+const CACHE_NAME = 'snack-order-v39';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

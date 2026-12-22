@@ -191,6 +191,34 @@ button {
   color: var(--negative);
 }
 
+.btn-icon-stop {
+  position: relative;
+}
+
+.btn-icon-stop.has-items {
+  color: #f27478;
+  border-color: rgba(229, 72, 77, 0.35);
+}
+
+.btn-icon-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: var(--negative);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
 .btn-icon.syncing svg {
   animation: spin 1s linear infinite;
 }
@@ -1180,6 +1208,74 @@ button {
 .order-item-sub .badge-stop {
   margin-left: 6px;
   vertical-align: middle;
+}
+
+/* Stop-list drawer row */
+.stop-list-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.stop-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.stop-list-row:last-child {
+  border-bottom: none;
+}
+
+.stop-list-row-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.stop-list-row-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.stop-list-row-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.btn-restore-stop {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline-strong);
+  background-color: var(--bg-raised);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-restore-stop:hover {
+    background-color: var(--bg-hover);
+    border-color: rgba(245, 158, 11, 0.45);
+  }
+}
+
+.btn-restore-stop:active {
+  transform: scale(0.97);
 }
 
 .product-meta {

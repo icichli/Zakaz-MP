@@ -3845,6 +3845,7 @@ async function initApp() {
   renderStorePills();
   renderSupplierNav();
   updateFavBadge();
+  updateStopBadge();
   renderCategoryTabs();
   renderCatalog();
   updateOrderBar();
@@ -4199,6 +4200,7 @@ async function syncFavoritesFromAppsScript(notify = false) {
       renderStorePills();
       updateFavBadge();
       const stopChanged = data.stopList ? reconcileLiveStopList(data.stopList) : false;
+      updateStopBadge();
       if (Array.isArray(data.customItems)) {
         reconcileLiveCustomItems(data.customItems);
       }
@@ -4207,17 +4209,24 @@ async function syncFavoritesFromAppsScript(notify = false) {
         if (document.getElementById('orderModal')?.classList.contains('active')) {
           renderOrderModalContent();
         }
+        if (document.getElementById('stopListModal')?.classList.contains('active')) {
+          renderStopListModalContent();
+        }
       }
       if (notify && imported > 0) {
         showToast(`Избранное синхронизировано (${imported} поз.)`);
       }
     } else if (data && data.status === 'ok') {
       const stopChanged = data.stopList ? reconcileLiveStopList(data.stopList) : false;
+      updateStopBadge();
       if (Array.isArray(data.customItems)) {
         reconcileLiveCustomItems(data.customItems);
       }
       if (stopChanged) {
         renderCatalog();
+        if (document.getElementById('stopListModal')?.classList.contains('active')) {
+          renderStopListModalContent();
+        }
       }
     }
   } catch (err) {
@@ -4443,6 +4452,7 @@ function switchActiveStore(storeName) {
   localStorage.setItem(ACTIVE_STORE_KEY, storeName);
   renderStoreHeader();
   updateFavBadge();
+  updateStopBadge();
   renderCategoryTabs();
   renderCatalog();
   showToast(`Магазин: ${storeName}`);
@@ -4673,6 +4683,7 @@ async function verifyStorePin(storeKey, pin) {
       } else {
         renderStoreHeader();
         updateFavBadge();
+        updateStopBadge();
         renderCategoryTabs();
         renderCatalog();
         syncFavoritesFromAppsScript(false).catch(() => { });
@@ -4779,11 +4790,162 @@ function toggleStoreStop(id, event) {
 
   saveStopList();
   updateCardStopState(id);
+  updateStopBadge();
   syncStopToAppsScript(activeStore, item, nextStopped);
 
   if (document.getElementById('orderModal')?.classList.contains('active')) {
     renderOrderModalContent();
   }
+  if (document.getElementById('stopListModal')?.classList.contains('active')) {
+    renderStopListModalContent();
+  }
+}
+
+function getStoppedItemsForActiveSupplier() {
+  const stopSet = storeStopList[activeStore];
+  if (!stopSet || stopSet.size === 0) return [];
+  return catalog
+    .filter(item => item.supplier === activeSupplier && stopSet.has(item.id))
+    .sort(compareCatalogItems);
+}
+
+function updateStopBadge() {
+  const btn = document.getElementById('btnStopList');
+  const badge = document.getElementById('stopListBtnBadge');
+  if (!btn) return;
+
+  const sup = getSupplierById(activeSupplier);
+  const count = getStoppedItemsForActiveSupplier().length;
+  btn.classList.toggle('has-items', count > 0);
+  btn.title = count > 0
+    ? `Стоп-лист «${sup.shortName}» для «${activeStore}» (${count} поз.)`
+    : `Стоп-лист «${sup.shortName}» для «${activeStore}» (пусто)`;
+
+  if (badge) {
+    badge.textContent = count;
+    badge.style.display = count > 0 ? 'inline-block' : 'none';
+  }
+}
+
+function openStopListModal() {
+  const modal = document.getElementById('stopListModal');
+  if (!modal) return;
+  renderStopListModalContent();
+  modal.classList.add('active');
+}
+
+function closeStopListModal() {
+  const modal = document.getElementById('stopListModal');
+  if (modal) modal.classList.remove('active');
+}
+
+function renderStopListModalContent() {
+  const body = document.getElementById('stopListModalBody');
+  if (!body) return;
+
+  const sup = getSupplierById(activeSupplier);
+  const items = getStoppedItemsForActiveSupplier();
+
+  if (items.length === 0) {
+    body.innerHTML = `
+      <div class="stop-list-meta">
+        <span>Точка «${escapeHtml(activeStore)}» · ${escapeHtml(sup.shortName)}</span>
+        <span>0 поз.</span>
+      </div>
+      <div class="empty-state">
+        <div class="empty-state-icon">${ICONS.stopCircle}</div>
+        <p class="empty-state-title">Стоп-лист пуст</p>
+        <p class="empty-state-desc">
+          Для точки «${escapeHtml(activeStore)}» у поставщика «${escapeHtml(sup.shortName)}» нет позиций на стопе. Нажмите иконку запрета рядом со звёздочкой на нужной карточке.
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  const rowsHtml = items.map(it => {
+    const meta = CATEGORY_META[it.category] || { label: it.category };
+    const displayName = cleanOrderPositionName(it.name, it.category);
+    return `
+      <div class="stop-list-row" data-id="${escapeHtml(it.id)}">
+        <div class="stop-list-row-info">
+          <div class="stop-list-row-title">${escapeHtml(displayName)}</div>
+          <div class="stop-list-row-sub">${escapeHtml(meta.label || it.category)}</div>
+        </div>
+        <button type="button" class="btn-restore-stop" onclick="toggleStoreStop('${escapeHtml(it.id)}', event)">
+          Вернуть
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  body.innerHTML = `
+    <div class="stop-list-meta">
+      <span>Точка «${escapeHtml(activeStore)}» · ${escapeHtml(sup.shortName)} (${items.length} поз.)</span>
+      <button type="button" class="btn-text-danger" onclick="confirmClearSupplierStopList()">
+        Снять все
+      </button>
+    </div>
+    <div class="stop-list-rows">
+      ${rowsHtml}
+    </div>
+  `;
+}
+
+async function syncStoreStopListBatchToAppsScript(store, idsSet) {
+  const url = localStorage.getItem(APPS_SCRIPT_URL_KEY) || DEFAULT_APPS_SCRIPT_URL;
+  if (!url || !url.startsWith('http')) return;
+
+  const itemsPayload = Array.from(idsSet || []).map(id => {
+    const found = catalog.find(c => c.id === id);
+    return {
+      id,
+      name: found ? found.name : '',
+      supplier: found ? found.supplier : ''
+    };
+  });
+
+  try {
+    await fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'setStoreStopList',
+        store,
+        items: itemsPayload
+      })
+    });
+  } catch (err) {
+    console.warn('Apps Script stop-list batch sync notice:', err);
+  }
+}
+
+function confirmClearSupplierStopList() {
+  const sup = getSupplierById(activeSupplier);
+  const items = getStoppedItemsForActiveSupplier();
+  if (items.length === 0) return;
+
+  openConfirmDialog(
+    'Снять все со стопа?',
+    `Убрать все позиции (${items.length} шт.) из стоп-листа «${sup.shortName}» для точки «${activeStore}»?`,
+    () => {
+      if (!storeStopList[activeStore]) return;
+      items.forEach(it => {
+        storeStopList[activeStore].delete(it.id);
+        updateCardStopState(it.id);
+      });
+      saveStopList();
+      updateStopBadge();
+      renderStopListModalContent();
+      syncStoreStopListBatchToAppsScript(activeStore, storeStopList[activeStore]);
+      if (document.getElementById('orderModal')?.classList.contains('active')) {
+        renderOrderModalContent();
+      }
+      showToast(`Стоп-лист «${sup.shortName}» очищен для «${activeStore}»`);
+    },
+    'Снять все'
+  );
 }
 
 function updateCardStopState(id) {
@@ -5342,6 +5504,7 @@ function applyImportedFavorites(data) {
   saveFavorites();
   renderStorePills();
   updateFavBadge();
+  updateStopBadge();
   renderCategoryTabs();
   renderCatalog();
   showToast(`Избранное восстановлено (${importedCount} поз.)`);
@@ -5733,6 +5896,7 @@ async function syncFromGoogleSheets(notify = true) {
 
       renderSupplierNav();
       updateFavBadge();
+      updateStopBadge();
       renderCategoryTabs();
       renderCatalog();
       updateOrderBar();
@@ -6315,6 +6479,7 @@ function switchSupplier(supId) {
   activeBrandFilter = 'all';
   renderSupplierNav();
   updateFavBadge();
+  updateStopBadge();
   renderCategoryTabs();
   renderCatalog();
   updateOrderBar();
@@ -7660,6 +7825,7 @@ function deleteCustomItemFromBase(itemId) {
 
   renderStorePills();
   updateFavBadge();
+  updateStopBadge();
   renderSupplierNav();
   renderCategoryTabs();
   renderCatalog();
@@ -8905,6 +9071,7 @@ function setupEventListeners() {
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) {
         if (overlay.id === 'orderModal') closeOrderModal();
+        else if (overlay.id === 'stopListModal') closeStopListModal();
         else if (overlay.id === 'settingsModal') closeSettingsModal();
         else if (overlay.id === 'dialogOverlay') closeDialog();
       }
@@ -8915,6 +9082,7 @@ function setupEventListeners() {
     if (e.key === 'Escape') {
       closeImagePreviewModal();
       closeOrderModal();
+      closeStopListModal();
       closeSettingsModal();
       closeDialog();
     }
@@ -8923,9 +9091,9 @@ function setupEventListeners() {
   setupSheetGestures();
 }
 
-// Gesture: Swipe-to-dismiss for Order Drawer Bottom Sheet (Emil Kowalski gestures skill)
-function setupSheetGestures() {
-  const modal = document.getElementById('orderModal');
+// Gesture: Swipe-to-dismiss for bottom sheet modals (Emil Kowalski gestures skill)
+function attachSheetSwipeGesture(modalId, closeFn) {
+  const modal = document.getElementById(modalId);
   if (!modal) return;
   const container = modal.querySelector('.modal-container');
   if (!container) return;
@@ -8977,7 +9145,7 @@ function setupSheetGestures() {
 
     // Dismiss on distance (>100px) or flick velocity (>0.4)
     if (currentY > 100 || velocity > 0.4) {
-      closeOrderModal();
+      closeFn();
       setTimeout(() => {
         container.style.transform = '';
       }, 320);
@@ -8988,6 +9156,11 @@ function setupSheetGestures() {
 
   window.addEventListener('pointerup', handlePointerUp);
   window.addEventListener('pointercancel', handlePointerUp);
+}
+
+function setupSheetGestures() {
+  attachSheetSwipeGesture('orderModal', closeOrderModal);
+  attachSheetSwipeGesture('stopListModal', closeStopListModal);
 }
 
 // Bootstrap application when DOM is ready
