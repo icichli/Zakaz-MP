@@ -3782,6 +3782,12 @@ let storeFavorites = {
   'БП': new Set(),
   'Олимп': new Set()
 };
+let storeStopList = {
+  'Битца': new Set(),
+  'Битца2': new Set(),
+  'БП': new Set(),
+  'Олимп': new Set()
+};
 let privateFavorites = new Set();
 let favFilterMode = 'none'; // 'none' | 'store' | 'private'
 
@@ -3792,6 +3798,7 @@ const MANUAL_STORAGE_KEY = 'snack_manual_items_v8';
 const ACTIVE_SUPPLIER_KEY = 'snack_active_supplier_v8';
 const ACTIVE_STORE_KEY = 'snack_active_store_v1';
 const STORE_FAVORITES_KEY = 'snack_store_favorites_v2';
+const STORE_STOP_LIST_KEY = 'snack_store_stop_list_v1';
 const PRIVATE_FAVORITES_KEY = 'snack_private_favorites_v2';
 const FAVORITES_STORAGE_KEY = 'snack_favorites_v1'; // legacy fallback
 const CUSTOM_SHEET_KEY = 'snack_custom_sheet_url';
@@ -3824,7 +3831,8 @@ const ICONS = {
   starOutline: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
   starFilled: `<svg width="18" height="18" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
   starBlue: `<svg width="18" height="18" viewBox="0 0 24 24" fill="#58a6ff" stroke="#58a6ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
-  starSplit: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#f59e0b" stroke="#f59e0b"></polygon><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 12 2" fill="#58a6ff" stroke="#58a6ff"></polygon></svg>`
+  starSplit: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#f59e0b" stroke="#f59e0b"></polygon><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 12 2" fill="#58a6ff" stroke="#58a6ff"></polygon></svg>`,
+  stopCircle: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>`
 };
 
 // Initialize Application
@@ -3894,6 +3902,17 @@ function loadSavedState() {
       }
     }
 
+    // Load store stop-list
+    const savedStopList = localStorage.getItem(STORE_STOP_LIST_KEY);
+    if (savedStopList) {
+      const parsedStop = JSON.parse(savedStopList);
+      STORES.forEach(s => {
+        if (Array.isArray(parsedStop[s])) {
+          storeStopList[s] = new Set(parsedStop[s]);
+        }
+      });
+    }
+
     // Load private favorites
     const savedPrivateFavs = localStorage.getItem(PRIVATE_FAVORITES_KEY);
     if (savedPrivateFavs) {
@@ -3921,6 +3940,30 @@ function saveFavorites() {
     saveFavoritesToIndexedDB(serializable, Array.from(privateFavorites));
   } catch (e) {
     console.error('Failed to save favorites to localStorage', e);
+  }
+}
+
+function saveStopList() {
+  try {
+    const serializable = {};
+    STORES.forEach(s => {
+      serializable[s] = Array.from(storeStopList[s] || []);
+    });
+    localStorage.setItem(STORE_STOP_LIST_KEY, JSON.stringify(serializable));
+    saveStopListToIndexedDB(serializable);
+  } catch (e) {
+    console.error('Failed to save stop-list to localStorage', e);
+  }
+}
+
+async function saveStopListToIndexedDB(stopObj) {
+  try {
+    const db = await initIndexedDB();
+    if (!db) return;
+    const tx = db.transaction('backup', 'readwrite');
+    tx.objectStore('backup').put(stopObj, 'storeStopList');
+  } catch (e) {
+    console.warn('IDB stop-list write notice', e);
   }
 }
 
@@ -3966,8 +4009,10 @@ async function restoreFavoritesFromIndexedDB() {
       const store = tx.objectStore('backup');
       const reqStores = store.get('storeFavorites');
       const reqPriv = store.get('privateFavorites');
+      const reqStop = store.get('storeStopList');
       tx.oncomplete = () => {
         let restored = false;
+        let stopRestored = false;
         if (reqStores.result) {
           STORES.forEach(s => {
             if (Array.isArray(reqStores.result[s]) && reqStores.result[s].length > 0) {
@@ -3982,10 +4027,23 @@ async function restoreFavoritesFromIndexedDB() {
           privateFavorites = new Set(reqPriv.result);
           restored = true;
         }
+        if (reqStop.result) {
+          STORES.forEach(s => {
+            if (Array.isArray(reqStop.result[s]) && reqStop.result[s].length > 0) {
+              if (!storeStopList[s] || storeStopList[s].size === 0) {
+                storeStopList[s] = new Set(reqStop.result[s]);
+                stopRestored = true;
+              }
+            }
+          });
+        }
         if (restored) {
           saveFavorites();
         }
-        resolve(restored);
+        if (stopRestored) {
+          saveStopList();
+        }
+        resolve(restored || stopRestored);
       };
       tx.onerror = () => resolve(false);
     });
@@ -4017,6 +4075,81 @@ async function syncFavoriteToAppsScript(store, item, isFav) {
   } catch (err) {
     console.warn('Apps Script background sync notice:', err);
   }
+}
+
+// Background sync of stop-list toggle to Google Apps Script endpoint
+async function syncStopToAppsScript(store, item, isStopped) {
+  const url = localStorage.getItem(APPS_SCRIPT_URL_KEY) || DEFAULT_APPS_SCRIPT_URL;
+  if (!url || !url.startsWith('http')) return;
+
+  try {
+    const payload = {
+      action: 'toggleStop',
+      store: store,
+      itemId: item.id,
+      itemName: item.name,
+      supplier: item.supplier,
+      isStopped: isStopped
+    };
+    await fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+  } catch (err) {
+    console.warn('Apps Script stop-list sync notice:', err);
+  }
+}
+
+function areSetsEqual(a, b) {
+  if (!a || !b) return false;
+  if (a.size !== b.size) return false;
+  for (const v of a) {
+    if (!b.has(v)) return false;
+  }
+  return true;
+}
+
+// Reconcile server stop-list data with local state
+function reconcileLiveStopList(stopListData) {
+  if (!stopListData || typeof stopListData !== 'object') return false;
+  let changed = false;
+
+  STORES.forEach(s => {
+    if (!Array.isArray(stopListData[s])) return;
+    const idSet = new Set();
+    stopListData[s].forEach(itemObj => {
+      if (!itemObj) return;
+      const targetId = String(itemObj.id || '').trim();
+      const targetName = String(itemObj.name || '').trim();
+
+      let found = null;
+      if (targetId) {
+        found = catalog.find(c => c.id && c.id.toLowerCase() === targetId.toLowerCase());
+      }
+      if (!found && targetName) {
+        const cleanTargetName = targetName.toLowerCase();
+        found = catalog.find(c => c.name && c.name.trim().toLowerCase() === cleanTargetName);
+      }
+
+      if (found) {
+        idSet.add(found.id);
+      } else if (targetId) {
+        idSet.add(targetId);
+      }
+    });
+
+    if (!storeStopList[s] || !areSetsEqual(storeStopList[s], idSet)) {
+      storeStopList[s] = idSet;
+      changed = true;
+    }
+  });
+
+  if (changed) {
+    saveStopList();
+  }
+  return changed;
 }
 
 // Synchronize live favorites directly from Google Apps Script Web App
@@ -4065,14 +4198,27 @@ async function syncFavoritesFromAppsScript(notify = false) {
       saveFavorites();
       renderStorePills();
       updateFavBadge();
+      const stopChanged = data.stopList ? reconcileLiveStopList(data.stopList) : false;
       if (Array.isArray(data.customItems)) {
         reconcileLiveCustomItems(data.customItems);
+      }
+      if (stopChanged) {
+        renderCatalog();
+        if (document.getElementById('orderModal')?.classList.contains('active')) {
+          renderOrderModalContent();
+        }
       }
       if (notify && imported > 0) {
         showToast(`Избранное синхронизировано (${imported} поз.)`);
       }
-    } else if (data && data.status === 'ok' && Array.isArray(data.customItems)) {
-      reconcileLiveCustomItems(data.customItems);
+    } else if (data && data.status === 'ok') {
+      const stopChanged = data.stopList ? reconcileLiveStopList(data.stopList) : false;
+      if (Array.isArray(data.customItems)) {
+        reconcileLiveCustomItems(data.customItems);
+      }
+      if (stopChanged) {
+        renderCatalog();
+      }
     }
   } catch (err) {
     console.warn('Apps Script GET sync notice:', err);
@@ -4601,9 +4747,77 @@ function setupGateEventListeners() {
   }, true);
 }
 
-// Favorites checkers
+// Favorites & stop-list checkers
 function isItemStoreFav(id, store = activeStore) {
   return !!(storeFavorites[store] && storeFavorites[store].has(id));
+}
+
+function isItemStopped(id, store = activeStore) {
+  return !!(storeStopList[store] && storeStopList[store].has(id));
+}
+
+function toggleStoreStop(id, event) {
+  if (event) {
+    event.stopPropagation();
+    event.preventDefault();
+  }
+  const item = catalog.find(i => i.id === id);
+  if (!item) return;
+
+  if (!storeStopList[activeStore]) {
+    storeStopList[activeStore] = new Set();
+  }
+
+  const nextStopped = !storeStopList[activeStore].has(id);
+  if (nextStopped) {
+    storeStopList[activeStore].add(id);
+    showToast(`На стопе для «${activeStore}»: ${item.name}`);
+  } else {
+    storeStopList[activeStore].delete(id);
+    showToast(`Снят со стопа для «${activeStore}»: ${item.name}`);
+  }
+
+  saveStopList();
+  updateCardStopState(id);
+  syncStopToAppsScript(activeStore, item, nextStopped);
+
+  if (document.getElementById('orderModal')?.classList.contains('active')) {
+    renderOrderModalContent();
+  }
+}
+
+function updateCardStopState(id) {
+  const cards = document.querySelectorAll(`.product-card[data-id="${id}"]`);
+  if (!cards || !cards.length) return;
+
+  const isStopped = isItemStopped(id);
+  const stopTitle = isStopped
+    ? `На стопе для [${activeStore}]. Нажмите, чтобы вернуть в заказ`
+    : `Поставить на стоп / больше не заказываем для [${activeStore}]`;
+
+  cards.forEach(card => {
+    card.classList.toggle('is-stopped', isStopped);
+
+    const btn = card.querySelector('.btn-stop');
+    if (btn) {
+      btn.classList.toggle('is-stopped', isStopped);
+      btn.title = stopTitle;
+      btn.setAttribute('aria-pressed', isStopped ? 'true' : 'false');
+    }
+
+    const meta = card.querySelector('.product-meta');
+    if (meta) {
+      const existingBadge = meta.querySelector('.badge-stop');
+      if (isStopped && !existingBadge) {
+        const span = document.createElement('span');
+        span.className = 'badge-stop';
+        span.textContent = 'Стоп';
+        meta.prepend(span);
+      } else if (!isStopped && existingBadge) {
+        existingBadge.remove();
+      }
+    }
+  });
 }
 
 function isItemPrivateFav(id) {
@@ -4989,13 +5203,15 @@ function updateFavBadge() {
 // Export / Import / Backup Helpers
 function exportFavoritesJson() {
   const backup = {
-    version: 2,
+    version: 3,
     exportDate: new Date().toISOString(),
     stores: {},
+    stopList: {},
     private: Array.from(privateFavorites)
   };
   STORES.forEach(s => {
     backup.stores[s] = Array.from(storeFavorites[s] || []);
+    backup.stopList[s] = Array.from(storeStopList[s] || []);
   });
 
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
@@ -5012,12 +5228,14 @@ function exportFavoritesJson() {
 
 function copyFavoritesBackupText() {
   const backup = {
-    version: 2,
+    version: 3,
     stores: {},
+    stopList: {},
     private: Array.from(privateFavorites)
   };
   STORES.forEach(s => {
     backup.stores[s] = Array.from(storeFavorites[s] || []);
+    backup.stopList[s] = Array.from(storeStopList[s] || []);
   });
 
   const text = JSON.stringify(backup);
@@ -5105,6 +5323,20 @@ function applyImportedFavorites(data) {
       if (resolved) privSet.add(resolved);
     });
     privateFavorites = privSet;
+  }
+
+  if (data.stopList && typeof data.stopList === 'object') {
+    STORES.forEach(s => {
+      if (Array.isArray(data.stopList[s])) {
+        const stopSet = new Set();
+        data.stopList[s].forEach(val => {
+          const resolved = resolveFavId(val);
+          if (resolved) stopSet.add(resolved);
+        });
+        storeStopList[s] = stopSet;
+      }
+    });
+    saveStopList();
   }
 
   saveFavorites();
@@ -6982,6 +7214,12 @@ function renderProductCard(item, subgroupBrand = null, showCategoryBadge = false
 
   const isStore = isItemStoreFav(item.id);
   const isPrivate = isItemPrivateFav(item.id);
+  const isStopped = isItemStopped(item.id);
+  const stoppedClass = isStopped ? 'is-stopped' : '';
+  const stopBadgeHtml = isStopped ? '<span class="badge-stop">Стоп</span>' : '';
+  const stopTitle = isStopped
+    ? `На стопе для [${escapeHtml(activeStore)}]. Нажмите, чтобы вернуть в заказ`
+    : `Поставить на стоп / больше не заказываем для [${escapeHtml(activeStore)}]`;
   let favClass = '';
   let favIcon = ICONS.starOutline;
   let favTitle = `Добавить в избранное [${escapeHtml(activeStore)}] (удержание: в личное)`;
@@ -7003,7 +7241,7 @@ function renderProductCard(item, subgroupBrand = null, showCategoryBadge = false
   }
 
   return `
-    <div class="product-card ${hasOrder}" data-id="${item.id}">
+    <div class="product-card ${hasOrder} ${stoppedClass}" data-id="${item.id}">
       ${thumbHtml}
       <div class="product-info">
         <div class="product-title-row">
@@ -7024,6 +7262,11 @@ function renderProductCard(item, subgroupBrand = null, showCategoryBadge = false
               ${ICONS.trash}
             </button>
           ` : ''}
+          <button type="button" class="btn-stop ${stoppedClass}"
+            onclick="toggleStoreStop('${item.id}', event)"
+            title="${stopTitle}" aria-label="На стопе / не заказываем" aria-pressed="${isStopped ? 'true' : 'false'}">
+            ${ICONS.stopCircle}
+          </button>
           <button type="button" class="btn-fav ${favClass}"
             onclick="handleFavClick('${item.id}', event)"
             onpointerdown="handleFavPointerDown('${item.id}', event)"
@@ -7036,6 +7279,7 @@ function renderProductCard(item, subgroupBrand = null, showCategoryBadge = false
           </button>
         </div>
         <div class="product-meta">
+          ${stopBadgeHtml}
           ${catBadgeHtml}
           ${userSubcatBadgeHtml}
           ${brandBadgeHtml}
@@ -7070,6 +7314,9 @@ function attachStepperEvents(container) {
       if (action === 'plus') {
         const next = Math.round((current + step) * 1000) / 1000;
         order[id] = next;
+        if (isItemStopped(id)) {
+          showToast(`Внимание: «${item.name}» на стопе для «${activeStore}»`, true);
+        }
       } else if (action === 'minus') {
         const next = Math.round((current - step) * 1000) / 1000;
         if (next <= 0.0001) {
@@ -7094,10 +7341,14 @@ function attachStepperEvents(container) {
       if (!item) return;
 
       openQuantityPrompt(item.name, order[id] || 0, item.unit, (newVal) => {
+        const prevVal = order[id] || 0;
         if (newVal <= 0) {
           delete order[id];
         } else {
           order[id] = Math.round(newVal * 1000) / 1000;
+          if (newVal > prevVal && isItemStopped(id)) {
+            showToast(`Внимание: «${item.name}» на стопе для «${activeStore}»`, true);
+          }
         }
         saveState();
         updateProductCard(id);
@@ -7374,11 +7625,14 @@ function deleteCustomItemFromBase(itemId) {
   }
 
   let favChanged = false;
+  let stopChanged = false;
   STORES.forEach(s => {
     if (storeFavorites[s] && storeFavorites[s].delete(itemId)) favChanged = true;
+    if (storeStopList[s] && storeStopList[s].delete(itemId)) stopChanged = true;
   });
   if (privateFavorites && privateFavorites.delete(itemId)) favChanged = true;
   if (favChanged) saveFavorites();
+  if (stopChanged) saveStopList();
 
   const pendingAdded = loadPendingUserList(USER_ADDED_CACHE_KEY).filter(p => p.id !== itemId && String(p.name || '').trim().toLowerCase() !== item.name.trim().toLowerCase());
   savePendingUserList(USER_ADDED_CACHE_KEY, pendingAdded);
@@ -8128,11 +8382,12 @@ function renderOrderModalContent() {
 
   modalCartItems.forEach(({ it, qty }) => {
     const meta = CATEGORY_META[it.category] || { label: it.category };
+    const stopTag = isItemStopped(it.id) ? '<span class="badge-stop">Стоп</span>' : '';
     itemsHtml += `
         <div class="order-item-row" data-id="${it.id}">
           <div class="order-item-info">
             <div class="order-item-title">${escapeHtml(it.name)}</div>
-            <div class="order-item-sub">${escapeHtml(meta.label || it.category)}</div>
+            <div class="order-item-sub">${escapeHtml(meta.label || it.category)}${stopTag}</div>
           </div>
           <div class="order-item-actions">
             <div class="order-item-qty">${qty} ${it.unit}</div>

@@ -20,6 +20,7 @@
  */
 
 const SHEET_NAME_FAVORITES = 'Избранное';
+const SHEET_NAME_STOP_LIST = 'Стоп-лист';
 const SHEET_NAME_CUSTOM_ITEMS = 'Добавлены пользователем';
 const ALLOWED_STORES = ['Битца', 'Битца2', 'БП', 'Олимп'];
 
@@ -94,6 +95,68 @@ function getOrCreateFavoritesSheet() {
     sheet.setColumnWidth(5, 160); // Дата
   }
   return sheet;
+}
+
+/**
+ * Получить или создать лист «Стоп-лист» со стандартным форматированием
+ */
+function getOrCreateStopListSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME_STOP_LIST);
+
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME_STOP_LIST);
+    const headers = ['Магазин', 'ID товара', 'Наименование товара', 'Поставщик', 'Дата добавления'];
+    sheet.appendRow(headers);
+
+    const headerRange = sheet.getRange(1, 1, 1, headers.length);
+    headerRange.setBackground('#0f172a');
+    headerRange.setFontColor('#e5484d');
+    headerRange.setFontWeight('bold');
+    sheet.setFrozenRows(1);
+
+    sheet.setColumnWidth(1, 120); // Магазин
+    sheet.setColumnWidth(2, 120); // ID товара
+    sheet.setColumnWidth(3, 320); // Наименование
+    sheet.setColumnWidth(4, 140); // Поставщик
+    sheet.setColumnWidth(5, 160); // Дата
+  }
+  return sheet;
+}
+
+/**
+ * Прочитать стоп-лист по всем магазинам
+ */
+function readStopListFromSheet() {
+  const stopList = {
+    'Битца': [],
+    'Битца2': [],
+    'БП': [],
+    'Олимп': []
+  };
+
+  const sheet = getOrCreateStopListSheet();
+  const data = sheet.getDataRange().getValues();
+  if (data.length <= 1) return stopList;
+
+  for (let i = 1; i < data.length; i++) {
+    const row = data[i];
+    const store = String(row[0] || '').trim();
+    const itemId = String(row[1] || '').trim();
+    const itemName = String(row[2] || '').trim();
+
+    if (store && (itemId || itemName)) {
+      if (!stopList[store]) {
+        stopList[store] = [];
+      }
+      stopList[store].push({
+        id: itemId,
+        name: itemName,
+        supplier: String(row[3] || '').trim()
+      });
+    }
+  }
+  return stopList;
 }
 
 /**
@@ -176,7 +239,15 @@ function doGet(e) {
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
-    // Режим 3: Получение избранного + пользовательских товаров
+    // Режим 2.1: Только стоп-лист
+    if (e && e.parameter && e.parameter.action === 'getStopList') {
+      return ContentService.createTextOutput(JSON.stringify({
+        status: 'ok',
+        stopList: readStopListFromSheet()
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // Режим 3: Получение избранного + стоп-листа + пользовательских товаров
     const sheet = getOrCreateFavoritesSheet();
     const data = sheet.getDataRange().getValues();
     
@@ -188,6 +259,7 @@ function doGet(e) {
         'БП': [],
         'Олимп': []
       },
+      stopList: readStopListFromSheet(),
       customItems: readCustomItemsFromSheet()
     };
     
@@ -318,6 +390,85 @@ function doPost(e) {
         sheet.getRange(sheet.getLastRow() + 1, 1, rowsToAdd.length, 5).setValues(rowsToAdd);
       }
       
+      return ContentService.createTextOutput(JSON.stringify({
+        status: 'ok',
+        store: store,
+        count: rowsToAdd.length
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // Режим 2.1: Переключение статуса «Стоп / не заказываем» для одного товара магазина
+    if (action === 'toggleStop') {
+      if (!store) {
+        throw new Error('Не указан магазин');
+      }
+
+      const isStopped = body.isStopped === true || body.isStopped === 'true';
+      const stopSheet = getOrCreateStopListSheet();
+      const stopData = stopSheet.getDataRange().getValues();
+
+      let foundRow = -1;
+      for (let i = 1; i < stopData.length; i++) {
+        const rowStore = String(stopData[i][0] || '').trim();
+        const rowId = String(stopData[i][1] || '').trim();
+        const rowName = String(stopData[i][2] || '').trim();
+
+        if (rowStore === store) {
+          if ((itemId && rowId === itemId) || (itemName && rowName === itemName)) {
+            foundRow = i + 1;
+            break;
+          }
+        }
+      }
+
+      if (isStopped) {
+        if (foundRow === -1) {
+          stopSheet.appendRow([store, itemId, itemName, supplier, nowStr]);
+        } else {
+          if (itemId) stopSheet.getRange(foundRow, 2).setValue(itemId);
+          if (itemName) stopSheet.getRange(foundRow, 3).setValue(itemName);
+          if (supplier) stopSheet.getRange(foundRow, 4).setValue(supplier);
+          stopSheet.getRange(foundRow, 5).setValue(nowStr);
+        }
+      } else {
+        if (foundRow !== -1) {
+          stopSheet.deleteRow(foundRow);
+        }
+      }
+
+      return ContentService.createTextOutput(JSON.stringify({
+        status: 'ok',
+        action: action,
+        store: store,
+        itemId: itemId,
+        isStopped: isStopped
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // Режим 2.2: Массовое сохранение стоп-листа магазина (замена списка)
+    if (action === 'setStoreStopList' && store && Array.isArray(body.items)) {
+      const stopSheet = getOrCreateStopListSheet();
+      const stopData = stopSheet.getDataRange().getValues();
+
+      for (let i = stopData.length - 1; i >= 1; i--) {
+        const rowStore = String(stopData[i][0] || '').trim();
+        if (rowStore === store) {
+          stopSheet.deleteRow(i + 1);
+        }
+      }
+
+      const rowsToAdd = body.items.map(it => [
+        store,
+        it.id || '',
+        it.name || '',
+        it.supplier || '',
+        nowStr
+      ]);
+
+      if (rowsToAdd.length > 0) {
+        stopSheet.getRange(stopSheet.getLastRow() + 1, 1, rowsToAdd.length, 5).setValues(rowsToAdd);
+      }
+
       return ContentService.createTextOutput(JSON.stringify({
         status: 'ok',
         store: store,

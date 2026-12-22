@@ -96,6 +96,7 @@ button,
 .chip,
 .stepper-btn,
 .btn-fav,
+.btn-stop,
 .btn-fav-filter,
 .btn-dialog,
 .modal-sup-tab,
@@ -782,6 +783,34 @@ button {
   box-shadow: inset 2px 0 0 var(--accent-amber);
 }
 
+/* Stopped / discontinued item state */
+.product-card.is-stopped {
+  background-color: var(--bg-deep);
+  border-color: rgba(229, 72, 77, 0.28);
+}
+
+.product-card.is-stopped .product-thumb,
+.product-card.is-stopped .product-title,
+.product-card.is-stopped .product-meta > :not(.badge-stop),
+.product-card.is-stopped .stepper-control {
+  opacity: 0.52;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.product-card.is-stopped .product-title {
+  color: var(--text-secondary);
+}
+
+.product-card.is-stopped.has-order {
+  background-color: var(--bg-card);
+  border-color: rgba(245, 158, 11, 0.5);
+  box-shadow: inset 2px 0 0 var(--accent-amber);
+}
+
+.product-card.is-stopped.has-order .stepper-control {
+  opacity: 0.9;
+}
+
 /* Product Image Thumbnail & 280px Zoom */
 .product-thumb {
   position: relative;
@@ -1088,6 +1117,69 @@ button {
 
 .btn-fav.is-triggered {
   transform: scale(1.06);
+}
+
+/* Stop / Pause toggle button next to favorite star */
+.btn-stop {
+  position: relative;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 4px;
+  min-width: 32px;
+  min-height: 32px;
+  cursor: pointer;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: transform var(--dur-press) var(--ease-out), color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  flex-shrink: 0;
+}
+
+.btn-stop svg {
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-stop:hover {
+    color: #f27478;
+    background-color: rgba(229, 72, 77, 0.12);
+  }
+}
+
+.btn-stop:active {
+  transform: scale(0.92);
+}
+
+.btn-stop.is-stopped {
+  color: #f27478;
+  background-color: rgba(229, 72, 77, 0.14);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-stop.is-stopped:hover {
+    background-color: rgba(229, 72, 77, 0.22);
+  }
+}
+
+.badge-stop {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  background-color: rgba(229, 72, 77, 0.12);
+  color: #f27478;
+  border: 1px solid rgba(229, 72, 77, 0.3);
+}
+
+.order-item-sub .badge-stop {
+  margin-left: 6px;
+  vertical-align: middle;
 }
 
 .product-meta {
